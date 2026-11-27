@@ -54,13 +54,19 @@ Alerts, each with a hysteresis so a value hovering around a threshold does not f
 | 5 V input voltage (Pi 5) | warning / critical | under 4.75 V / under 4.63 V |
 | Under-voltage reported by the firmware | critical | held 60 s after the flag was last seen |
 | CPU throttled by the firmware | warning | held 60 s after the flag was last seen |
-| Fan not turning: asked to turn (duty cycle above 0) and 0 rpm for 5 samples in a row (10 s) | warning | |
+| Fan not turning: asked to turn (duty cycle above 0) and 0 rpm for 5 samples in a row (10 s), once the fan was seen turning | warning | |
 
 The Raspberry Pi firmware throttles from 80 °C and flags an under-voltage under about
 4.63 V; the warnings come before. An x86 CPU runs much hotter under load (87 °C for a
 Ryzen 7 8845HS mini PC during a compile) and throttles itself at 100 °C, hence its own
 defaults. On a Pi 4 only the firmware's under-voltage flag raises a
 voltage alert.
+
+A Raspberry Pi 5 has its fan device (`pwmfan`) and a duty cycle even with nothing on the fan
+connector, and a fan without a speed wire always reads 0 rpm. So a fan is shown, and watched,
+only once it was seen turning since the daemon started: no false "fan not turning" on a Pi 5
+with a passive case. The other side of the rule: a fan that is already unplugged when the
+daemon starts is not noticed (it never turned).
 
 The firmware flags blink: a supply that sags under load (a camera, a mount and a dew heater
 on USB) sets and clears the under-voltage bit every few seconds. Each flag therefore stays an

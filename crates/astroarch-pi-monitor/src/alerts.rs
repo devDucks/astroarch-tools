@@ -11,7 +11,9 @@ pub const TEMP_HYSTERESIS: f64 = 2.0;
 /// A voltage alert ends once the value is this much over its threshold (volts)
 pub const VOLT_HYSTERESIS: f64 = 0.05;
 /// A fan that is asked to turn and reads 0 rpm for this many samples in a row is not
-/// turning (it needs a moment to spin up)
+/// turning (it needs a moment to spin up). Only a fan that was seen turning since the
+/// daemon started counts: a Raspberry Pi 5 has its fan device (`pwmfan`) and duty cycle
+/// even with nothing on the fan connector, and a fan without a speed wire always reads 0
 pub const FAN_STALL_SAMPLES: u32 = 5;
 /// After a failed notification (no notification server yet), try again after this delay
 const NOTIFY_RETRY: Duration = Duration::from_secs(30);
@@ -132,6 +134,8 @@ impl Alert {
 pub struct Evaluation {
     pub level: Level,
     pub alerts: Vec<Alert>,
+    /// A fan was seen turning (rpm > 0) since the start: there is one to show and to watch
+    pub fan_present: bool,
 }
 
 /// Turns readings into alerts; remembers the previous levels for the hysteresis, so a
@@ -143,6 +147,8 @@ pub struct Evaluator {
     volt: Level,
     /// Samples in a row where the fan was asked to turn and did not
     stalled: u32,
+    /// The fan was seen turning since the start (see FAN_STALL_SAMPLES)
+    fan_turned: bool,
     /// When the firmware flags were last seen set
     undervoltage_seen: Option<Instant>,
     throttled_seen: Option<Instant>,
@@ -152,7 +158,7 @@ pub struct Evaluator {
 
 impl Default for Evaluator {
     fn default() -> Self {
-        Self { temp: Level::Ok, volt: Level::Ok, stalled: 0, undervoltage_seen: None, throttled_seen: None, hold: FLAG_HOLD }
+        Self { temp: Level::Ok, volt: Level::Ok, stalled: 0, fan_turned: false, undervoltage_seen: None, throttled_seen: None, hold: FLAG_HOLD }
     }
 }
 
@@ -240,7 +246,10 @@ impl Evaluator {
             _ => self.volt = Level::Ok,
         }
 
-        if r.fan_percent.is_some_and(|p| p > 0) && r.fan_rpm == Some(0) {
+        if r.fan_rpm.is_some_and(|rpm| rpm > 0) {
+            self.fan_turned = true;
+        }
+        if self.fan_turned && r.fan_percent.is_some_and(|p| p > 0) && r.fan_rpm == Some(0) {
             self.stalled = self.stalled.saturating_add(1);
         } else {
             self.stalled = 0;
@@ -257,7 +266,7 @@ impl Evaluator {
         }
 
         let level = alerts.iter().map(Alert::level).max().unwrap_or(Level::Ok);
-        Evaluation { level, alerts }
+        Evaluation { level, alerts, fan_present: self.fan_turned }
     }
 }
 
@@ -527,6 +536,8 @@ mod tests {
     fn a_fan_that_does_not_turn_raises_an_alert_after_a_few_samples() {
         let t = Thresholds::default();
         let mut e = Evaluator::default();
+        // It turned once: a fan is connected
+        assert!(e.evaluate(&fan(2400, 60), &t).fan_present);
         for _ in 0..FAN_STALL_SAMPLES - 1 {
             assert_eq!(e.evaluate(&fan(0, 60), &t).level, Level::Ok);
         }
@@ -547,6 +558,18 @@ mod tests {
         // No fan at all (Pi 4)
         for _ in 0..FAN_STALL_SAMPLES * 2 {
             assert_eq!(e.evaluate(&Reading::default(), &t).level, Level::Ok);
+        }
+    }
+
+    #[test]
+    fn a_pi5_without_a_fan_never_raises_the_fan_alert() {
+        // pwmfan is there, the system asks 29 % from 50 °C, and nothing turns
+        let t = Thresholds::default();
+        let mut e = Evaluator::default();
+        for _ in 0..FAN_STALL_SAMPLES * 10 {
+            let ev = e.evaluate(&fan(0, 29), &t);
+            assert_eq!(ev.level, Level::Ok);
+            assert!(!ev.fan_present);
         }
     }
 

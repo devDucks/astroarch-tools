@@ -25,7 +25,8 @@ pub struct Status {
     pub undervoltage_past: bool,
     pub throttled: bool,
     pub soft_temp_limit: bool,
-    /// Fan speed in rpm, null if there is no fan sensor (Pi 4)
+    /// Fan speed in rpm, null if there is no fan sensor (Pi 4), or no fan was seen turning
+    /// yet (a Pi 5 without a fan has the sensor, always at 0 rpm)
     pub fan_rpm: Option<u32>,
     /// What the system asks of the fan, in percent of its full speed
     pub fan_percent: Option<u32>,
@@ -59,8 +60,8 @@ impl Status {
             undervoltage_past: r.undervoltage_past,
             throttled: r.throttled_now,
             soft_temp_limit: r.soft_temp_limit,
-            fan_rpm: r.fan_rpm,
-            fan_percent: r.fan_percent,
+            fan_rpm: r.fan_rpm.filter(|_| eval.fan_present),
+            fan_percent: r.fan_percent.filter(|_| eval.fan_present),
             level: eval.level as u8,
             alerts: eval.alerts.iter().map(|a| i18n::alert_text(lang, a)).collect(),
             thresholds: cfg.thresholds,
