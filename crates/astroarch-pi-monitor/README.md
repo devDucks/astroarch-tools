@@ -15,6 +15,10 @@ exceeded, and a Plasma 6 widget to see it all. Rust (zbus, tokio) for the servic
 
 ## Install
 
+On AstroArch the package `astroarch-tools` installs everything (binary, widget, icons, the
+service enabled for the desktop session): there is nothing to run. The `install` command is
+for development, or for a system without the package:
+
     cargo build --release -p astroarch-pi-monitor
     target/release/astroarch-pi-monitor install
 
@@ -24,12 +28,20 @@ and starts it. Then right-click the desktop or a panel → *Add Widgets…* →
 *AstroArch Pi Monitor* (restart the Plasma shell if it is not listed yet:
 `systemctl --user restart plasma-plasmashell`).
 
-`install --system` (as root) puts the binary in `/usr/local/bin`, the widget in
-`/usr/share/plasma/plasmoids` and the service in `/etc/systemd/user`, enabled for every
-user from their next login. `uninstall [--system]` removes it all (the settings are kept).
+`install --system` (as root) puts the binary in `/usr/local/bin`, the widget and the icons
+in `/usr/local/share` and the service in `/etc/systemd/user`, enabled for every user from
+their next login: never in `/usr/share` or `/usr/lib`, which belong to the package.
+`uninstall [--system]` removes what `install` put (the settings are kept), and stops only
+the service it installed.
+
+When the package is installed, `install` refuses: a copy in the home (or in `/usr/local`)
+would hide the packaged widget and service, and package upgrades would no longer reach
+them. `--force` installs anyway (to try a development build; `uninstall` brings the
+packaged ones back).
+
 The widget and the unit are embedded in the binary; for a package, the same files are in
-`plasmoid/` and `systemd/` (replace `@BIN@` by the binary's path in the two files that
-have it: `contents/ui/Backend.qml` and the unit).
+`plasmoid/`, `icons/` and `systemd/` (replace `@BIN@` by the binary's path in the two
+files that have it: `contents/ui/Backend.qml` and the unit).
 
 ## What is monitored
 
@@ -115,7 +127,7 @@ written. A file edited by hand is read at the next start.
     astroarch-pi-monitor daemon             the D-Bus service (what the systemd unit runs)
     astroarch-pi-monitor status [--json]    what the service reports; a direct reading if it is not running
     astroarch-pi-monitor set [options]      thresholds and notifications
-    astroarch-pi-monitor install|uninstall [--system]
+    astroarch-pi-monitor install [--system] [--force] | uninstall [--system]
 
 ## D-Bus
 

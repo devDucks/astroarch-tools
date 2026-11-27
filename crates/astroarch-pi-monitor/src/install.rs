@@ -3,8 +3,13 @@
 //!
 //!   user (default)  ~/.local/bin, ~/.local/share/plasma/plasmoids, ~/.config/systemd/user;
 //!                   the service is enabled and started now
-//!   --system (root) /usr/local/bin, /usr/share/plasma/plasmoids, /etc/systemd/user;
-//!                   the service is enabled for every user (from their next login)
+//!   --system (root) /usr/local/bin, /usr/local/share/plasma/plasmoids, /etc/systemd/user;
+//!                   the service is enabled for every user (from their next login). Never
+//!                   /usr/share or /usr/lib: those are the package's
+//!
+//! When the package (astroarch-tools) is installed, both refuse without `--force`: the
+//! widget and the service are there already, and a copy in the home or in /usr/local would
+//! hide the packaged ones, which package upgrades would then no longer reach.
 //!
 //! The widget reads the service with Plasma's own D-Bus module (see Backend.qml of the
 //! widget): nothing of ours is loaded into the Plasma shell.
@@ -19,6 +24,18 @@ const BIN_NAME: &str = "astroarch-pi-monitor";
 const PLASMOID_ID: &str = "org.astroarch.pimonitor";
 const SERVICE: &str = "astroarch-pi-monitor.service";
 const PLACEHOLDER: &str = "@BIN@";
+
+/// What the package installs (relative to `/`): if one is there, the package is installed
+const PACKAGED_FILES: [&str; 3] = [
+    "usr/lib/systemd/user/astroarch-pi-monitor.service",
+    "usr/share/plasma/plasmoids/org.astroarch.pimonitor/metadata.json",
+    "usr/bin/astroarch-pi-monitor",
+];
+
+/// The first file of the package found under `root`, if the package is installed
+fn packaged_file(root: &Path) -> Option<PathBuf> {
+    PACKAGED_FILES.iter().map(|rel| root.join(rel)).find(|p| p.exists())
+}
 
 /// Left by the first version (a QML plugin and the script that put it in the Plasma
 /// shell's import path), relative to the home: removed by `install` and `uninstall`
@@ -59,9 +76,9 @@ fn paths(system: bool) -> Result<Paths, String> {
     if system {
         return Ok(Paths {
             bin: PathBuf::from("/usr/local/bin").join(BIN_NAME),
-            plasmoid: PathBuf::from("/usr/share/plasma/plasmoids").join(PLASMOID_ID),
+            plasmoid: PathBuf::from("/usr/local/share/plasma/plasmoids").join(PLASMOID_ID),
             unit: PathBuf::from("/etc/systemd/user").join(SERVICE),
-            icons: PathBuf::from("/usr/share/icons/hicolor/scalable/status"),
+            icons: PathBuf::from("/usr/local/share/icons/hicolor/scalable/status"),
             home: None,
         });
     }
@@ -161,7 +178,17 @@ fn remove_old_user_files(p: &Paths) -> Result<(), String> {
     Ok(())
 }
 
-pub fn install(system: bool) -> Result<(), String> {
+pub fn install(system: bool, force: bool) -> Result<(), String> {
+    if let (Some(file), false) = (packaged_file(Path::new("/")), force) {
+        return Err(format!(
+            "the package astroarch-tools installs the widget and the service already ({}).\n\
+             An install {} would hide them, and package upgrades would no longer reach it.\n\
+             Nothing to do: the service starts at login and the widget is in \"Add Widgets…\".\n\
+             (--force installs anyway, for development)",
+            file.display(),
+            if system { "in /usr/local" } else { "in your home" }
+        ));
+    }
     let p = paths(system)?;
     if p.bin.to_string_lossy().contains(char::is_whitespace) {
         return Err(format!("{}: the path of the binary must not contain spaces", p.bin.display()));
@@ -203,10 +230,13 @@ pub fn install(system: bool) -> Result<(), String> {
 
 pub fn uninstall(system: bool) -> Result<(), String> {
     let p = paths(system)?;
-    if system {
-        systemctl(&["--global", "disable", SERVICE]);
-    } else {
-        systemctl(&["--user", "disable", "--now", SERVICE]);
+    // Only the unit `install` wrote: a packaged service must keep running
+    if p.unit.exists() {
+        if system {
+            systemctl(&["--global", "disable", SERVICE]);
+        } else {
+            systemctl(&["--user", "disable", "--now", SERVICE]);
+        }
     }
     let icons: Vec<PathBuf> = ICONS.iter().map(|(name, _)| p.icons.join(name)).collect();
     for path in [&p.unit, &p.bin].into_iter().chain(&icons) {
@@ -266,6 +296,24 @@ mod tests {
             assert!(main.contains(name), "main.qml does not use {name}");
             assert!(daemon.contains(name), "daemon.rs does not use {name}");
             assert!(svg.contains("<svg"));
+        }
+    }
+
+    #[test]
+    fn the_package_is_detected_and_never_a_target() {
+        let root = std::env::temp_dir().join(format!("pi-monitor-packaged-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        assert_eq!(packaged_file(&root), None);
+        let unit = root.join(PACKAGED_FILES[0]);
+        fs::create_dir_all(unit.parent().unwrap()).unwrap();
+        fs::write(&unit, "").unwrap();
+        assert_eq!(packaged_file(&root), Some(unit));
+        let _ = fs::remove_dir_all(&root);
+        // --system writes only under /usr/local and /etc, never where the package's files are
+        let p = paths(true).unwrap();
+        for path in [&p.bin, &p.plasmoid, &p.unit, &p.icons] {
+            let s = path.to_string_lossy();
+            assert!(s.starts_with("/usr/local/") || s.starts_with("/etc/"), "{s}");
         }
     }
 

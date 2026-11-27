@@ -22,8 +22,12 @@ Usage:
       --volt-warn <V>     5 V input warning, under   (default 4.75; Raspberry Pi 5)
       --volt-crit <V>     5 V input critical, under  (default 4.63; Raspberry Pi 5)
       --notifications <on|off>
-  astroarch-pi-monitor install [--system]     install the binary, the Plasma widget and the service
-  astroarch-pi-monitor uninstall [--system]   remove them (the settings are kept)
+  astroarch-pi-monitor install [--system] [--force]
+                                              install the binary, the Plasma widget and the service
+                                              (in the home; --system: /usr/local, as root). Not
+                                              needed with the astroarch-tools package (--force:
+                                              install anyway, for development)
+  astroarch-pi-monitor uninstall [--system]   remove what install put (the settings are kept)
 
 The settings are in ~/.config/astroarch/pi-monitor.toml
 ";
@@ -87,7 +91,17 @@ async fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             );
             Ok(())
         }
-        Some("install") => install::install(args.next().as_deref() == Some("--system")),
+        Some("install") => {
+            let (mut system, mut force) = (false, false);
+            for flag in args {
+                match flag.as_str() {
+                    "--system" => system = true,
+                    "--force" => force = true,
+                    other => return Err(format!("unknown option {other}")),
+                }
+            }
+            install::install(system, force)
+        }
         Some("uninstall") => install::uninstall(args.next().as_deref() == Some("--system")),
         Some("-V" | "--version") => {
             println!("astroarch-pi-monitor {}", env!("CARGO_PKG_VERSION"));
