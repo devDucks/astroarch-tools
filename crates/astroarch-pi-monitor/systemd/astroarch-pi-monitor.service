@@ -1,5 +1,13 @@
 [Unit]
 Description=AstroArch Raspberry Pi monitor (temperature, voltage, alerts)
+# A desktop service: it notifies the Plasma session and stops with it. Not in an ssh-only
+# login, where there is nobody to notify
+PartOf=graphical-session.target
+After=graphical-session.target
+# One daemon per computer, in the main desktop session: the kiosk session (a second Plasma
+# session of AstroArch, on its own virtual screen) would sample the same sensors again and
+# notify twice. Remove this line to have one there too
+ConditionUser=!astronaut-kiosk
 
 [Service]
 # Type=dbus: ready once org.astroarch.PiMonitor is on the session bus
@@ -13,4 +21,4 @@ RestartPreventExitStatus=3
 Nice=10
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target

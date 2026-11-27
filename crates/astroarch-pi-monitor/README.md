@@ -43,6 +43,18 @@ The widget and the unit are embedded in the binary; for a package, the same file
 `plasmoid/`, `icons/` and `systemd/` (replace `@BIN@` by the binary's path in the two
 files that have it: `contents/ui/Backend.qml` and the unit).
 
+## The service
+
+`systemd/astroarch-pi-monitor.service` is a user unit of the desktop session:
+`WantedBy=graphical-session.target` and `PartOf=` it, so it starts with the Plasma session
+(Plasma 6 reaches that target on Wayland and X11 alike) and stops with it, and does not run
+for an ssh-only login, where there is nobody to notify. `ConditionUser=!astronaut-kiosk`
+keeps it out of AstroArch's kiosk session, a second Plasma session on its own virtual
+screen: one daemon per computer, in the main desktop, so the sensors are not sampled twice
+and an alert is not notified twice. Remove that line to have one in the kiosk too. The
+daemon refuses to start next to another one on the same session bus (exit status 3, not
+restarted).
+
 ## What is monitored
 
 | | Raspberry Pi 5 | Raspberry Pi 4 | PC (x86) |

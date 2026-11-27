@@ -208,17 +208,19 @@ pub fn install(system: bool, force: bool) -> Result<(), String> {
     remove_old_user_files(&p)?;
 
     if system {
-        systemctl(&["--global", "enable", SERVICE]);
+        // reenable: also drops the link of an older unit (default.target.wants)
+        systemctl(&["--global", "reenable", SERVICE]);
         println!("\nThe service starts at the next login of each user. To start it now, as the user:");
-        println!("  systemctl --user enable --now {SERVICE}");
+        println!("  systemctl --user start {SERVICE}");
     } else {
         if !config_path().exists() {
             Config::default().save()?;
             println!("settings  {}", config_path().display());
         }
         systemctl(&["--user", "daemon-reload"]);
-        // enable + restart: also loads a new version of the binary when upgrading
-        systemctl(&["--user", "enable", SERVICE]);
+        // reenable + restart: also loads a new version of the binary when upgrading, and drops
+        // the link of an older unit (default.target.wants)
+        systemctl(&["--user", "reenable", SERVICE]);
         systemctl(&["--user", "restart", SERVICE]);
     }
 
