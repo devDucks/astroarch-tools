@@ -12,15 +12,16 @@
 //!                SetConfig(d tempWarn, d tempCrit, d voltWarn, d voltCrit, b notifications)
 //!   signal       AlertChanged(u level, s message)
 
-use crate::alerts::{Alert, Evaluator, Level, NotifyPolicy, Thresholds};
+use crate::alerts::{Alert, Evaluator, Level, Thresholds};
+use crate::notify::{Action, Notifier};
 use crate::config::Config;
 use crate::i18n::{self, Lang};
 use crate::sensors::{board_model, Board, Sensors};
-use crate::status::Status;
+use crate::status::{unix, HistoryEntry, Status};
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, RwLock};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 use tokio::sync::Notify;
 use zbus::object_server::SignalEmitter;
 use zbus::zvariant::Value;
@@ -143,30 +144,33 @@ trait Notifications {
     fn close_notification(&self, id: u32) -> zbus::Result<()>;
 }
 
+/// The kinds of notification
+#[derive(Debug, Clone, Copy)]
+enum Style {
+    Alert(Level),
+    Recovered,
+    Summary,
+}
+
 async fn notify(
     proxy: &NotificationsProxy<'_>,
     replaces: u32,
-    level: Level,
+    style: Style,
     title: &str,
     body: &str,
 ) -> zbus::Result<u32> {
-    let critical = level == Level::Critical;
-    let urgency = Value::U8(if critical { 2 } else { 1 });
+    // The widget's thermometers, orange and red (icons/ of this crate); a critical alert
+    // stays until it is closed, the others go away by themselves (and stay in the history)
+    let (icon, urgency, expire) = match style {
+        Style::Alert(Level::Critical) => ("org.astroarch.pimonitor-critical", 2, 0),
+        Style::Alert(_) => ("org.astroarch.pimonitor-warning", 1, 15_000),
+        Style::Recovered => ("temperature-normal", 1, 15_000),
+        Style::Summary => ("org.astroarch.pimonitor-warning", 1, 30_000),
+    };
+    let urgency = Value::U8(urgency);
     let entry = Value::from("org.astroarch.pimonitor");
     let hints = HashMap::from([("urgency", &urgency), ("desktop-entry", &entry)]);
-    let call = proxy
-        .notify(
-            "AstroArch Pi Monitor",
-            replaces,
-            // The widget's thermometers, orange and red (icons/ of this crate)
-            if critical { "org.astroarch.pimonitor-critical" } else { "org.astroarch.pimonitor-warning" },
-            title,
-            body,
-            &[],
-            hints,
-            // A critical alert stays until it is closed; a warning goes away by itself
-            if critical { 0 } else { 15_000 },
-        );
+    let call = proxy.notify("AstroArch Pi Monitor", replaces, icon, title, body, &[], hints, expire);
     tokio::time::timeout(NOTIFY_TIMEOUT, call)
         .await
         .map_err(|_| zbus::Error::Failure("the notification server does not answer".into()))?
@@ -199,7 +203,9 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     let mut sensors = Sensors::default();
     let mut evaluator = Evaluator::default();
-    let mut policy = NotifyPolicy::default();
+    let mut notifier = Notifier::default();
+    let started = unix(SystemTime::now());
+    let board = Board::this();
     let mut notification_id = 0u32;
     let mut sigterm = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
     let mut previous: Option<Status> = None;
@@ -212,9 +218,16 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         let (cfg, lang) = (state.read().unwrap().config.clone(), Lang::detect());
         let reading = sensors.read().await;
         evaluator.set_hold(Duration::from_secs(cfg.monitor.flag_hold_secs));
-        policy.set_renotify_after(Duration::from_secs(cfg.notifications.renotify_minutes * 60));
-        let eval = evaluator.evaluate(&reading, &cfg.thresholds);
-        let status = Status::build(Board::this(), &model, &reading, &eval, &cfg, lang, true);
+        let summary_minutes = cfg.notifications.summary_minutes;
+        notifier.set_summary_every((summary_minutes > 0).then(|| Duration::from_secs(summary_minutes * 60)));
+        let now = Instant::now();
+        let eval = evaluator.evaluate_at(&reading, &cfg.thresholds, now);
+        // What to notify (see notify.rs); everything is counted even with notifications off
+        let actions = notifier.step(&eval.alerts, &reading, now, SystemTime::now(), cfg.notifications.enabled);
+        let mut status = Status::build(board, &model, &reading, &eval, &cfg, lang, true);
+        status.history =
+            notifier.tracker.since_start().iter().map(|(kind, s)| HistoryEntry::new(*kind, s, lang)).collect();
+        status.since = started;
         state.write().unwrap().status = status.clone();
 
         // D-Bus: properties and signal, only for what changed
@@ -254,26 +267,42 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
 
         // Notifications
-        let now = Instant::now();
-        let repeat = (cfg.notifications.repeat_critical_minutes > 0)
-            .then(|| Duration::from_secs(cfg.notifications.repeat_critical_minutes * 60));
-        if eval.alerts.is_empty() {
-            // Back to normal: the stale notification goes away
-            if notification_id != 0 {
-                let _ = tokio::time::timeout(NOTIFY_TIMEOUT, notifications.close_notification(notification_id)).await;
-                notification_id = 0;
-            }
-            policy.due(&eval.alerts, now, repeat);
-        } else if cfg.notifications.enabled && policy.due(&eval.alerts, now, repeat) {
-            let body = status.alerts.join("\n");
-            match notify(&notifications, notification_id, eval.level, &i18n::title(lang, eval.level, Board::this()), &body).await {
-                Ok(id) => {
-                    notification_id = id;
-                    policy.sent(&eval.alerts, now);
+        for action in actions {
+            match action {
+                Action::Alert(level) => {
+                    let title = i18n::title(lang, level, board);
+                    match notify(&notifications, notification_id, Style::Alert(level), &title, &status.alerts.join("\n")).await {
+                        Ok(id) => {
+                            notification_id = id;
+                            notifier.alert_sent(&eval.alerts);
+                        }
+                        Err(e) => {
+                            eprintln!("astroarch-pi-monitor: notification failed: {e}");
+                            notifier.alert_failed(now);
+                        }
+                    }
                 }
-                Err(e) => {
-                    eprintln!("astroarch-pi-monitor: notification failed: {e}");
-                    policy.failed(now);
+                // Replaces the critical notification, which would stay on screen otherwise
+                Action::Recovered => {
+                    let title = i18n::recovered_title(lang, board);
+                    if let Err(e) = notify(&notifications, notification_id, Style::Recovered, &title, i18n::recovered_body(lang)).await {
+                        eprintln!("astroarch-pi-monitor: notification failed: {e}");
+                    }
+                    notification_id = 0;
+                }
+                Action::Close => {
+                    if notification_id != 0 {
+                        let _ = tokio::time::timeout(NOTIFY_TIMEOUT, notifications.close_notification(notification_id)).await;
+                    }
+                    notification_id = 0;
+                }
+                Action::Summary(window) => {
+                    let lines: Vec<String> = window.iter().map(|(kind, s)| i18n::episodes(lang, *kind, s)).collect();
+                    eprintln!("astroarch-pi-monitor: summary: {}", lines.join(" | "));
+                    let title = i18n::summary_title(lang, summary_minutes, board);
+                    if let Err(e) = notify(&notifications, 0, Style::Summary, &title, &lines.join("\n")).await {
+                        eprintln!("astroarch-pi-monitor: summary notification failed: {e}");
+                    }
                 }
             }
         }

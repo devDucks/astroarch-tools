@@ -99,14 +99,33 @@ alert for `flag_hold_secs` (60 s) after it was last seen: a blinking flag is one
 
 ## Notifications
 
-Sent by the daemon (so also without the widget): when an alert appears or gets worse, and
-every 10 minutes while something is critical (`repeat_critical_minutes`, 0 to send each
-only once). An alert that goes away and comes back is notified again only
-`renotify_minutes` (5) after its last notification: a value that flaps around a threshold
-gives one notification, not one per flap. One notification is replaced, not stacked, and
-closed when everything is back to normal. Critical ones stay until closed. If the notification server is not up yet (early
-in the session), it is retried 30 s later. Texts are in English, French, German, Italian
-and Spanish, after the session's language.
+Sent by the daemon (so also without the widget), and cumulative, so a night with a weak
+power supply is not a night of popups:
+
+- **The first time** a kind of alert appears (temperature, 5 V input, under-voltage,
+  throttling, fan): a notification at once.
+- **Worse than notified** (a warning that becomes critical): a notification at once.
+- **The same kind again**: no notification. It is counted: how many times, how long in
+  total, the extreme value (the highest temperature, the lowest 5 V input), when.
+- **A summary** once per `summary_minutes` (60), only if something happened in that time,
+  every kind in one notification, for example:
+
+      Raspberry Pi: last hour
+      Under-voltage: 8 times (lowest 4.62 V, 3 min in total, back to normal)
+      CPU throttling: twice (1 min in total, back to normal)
+
+  Nothing is sent for a clean hour. A kind that did not happen during a whole summary
+  window is forgotten: if it comes back, it is notified at once again.
+- **Back to normal**: after a critical alert (whose notification stays until it is
+  closed) a "back to normal" notification replaces it; after a warning the notification is
+  just closed. The recovery of the later episodes is in the summary.
+
+The firmware flags are held for `flag_hold_secs` (see above), so a blinking flag is one
+episode, not one per blink. The counts since the service started are in the widget
+("Since the service started", with the time of the last one) and in `status`, also with the
+notifications off. If the notification server is not up yet (early in the session), an
+alert is retried 30 s later. Texts are in English, French, German, Italian and Spanish,
+after the session's language.
 
 ## Settings
 
@@ -120,8 +139,7 @@ and Spanish, after the session's language.
 
     [notifications]
     enabled = true
-    repeat_critical_minutes = 10
-    renotify_minutes = 5
+    summary_minutes = 60
 
     [monitor]
     interval_secs = 2
@@ -150,7 +168,8 @@ interface `org.astroarch.PiMonitor1`:
   `FanRpm` and `FanPercent` (i, -1 if there is no fan sensor),
   `Level` (u: 0 ok, 1 warning, 2 critical), `Message` (s, one alert per line); they emit
   `PropertiesChanged`
-- `GetStatus() → s`: the JSON of `status --json`
+- `GetStatus() → s`: the JSON of `status --json` (with `history`: each kind of alert since
+  the service started, see `HistoryEntry` in `status.rs`)
 - `SetConfig(d tempWarn, d tempCrit, d voltWarn, d voltCrit, b notifications)`
 - signal `AlertChanged(u level, s message)`, when an alert appears, goes or changes level
 

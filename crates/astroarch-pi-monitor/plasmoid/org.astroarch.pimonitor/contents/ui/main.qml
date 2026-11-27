@@ -27,6 +27,9 @@ PlasmoidItem {
     readonly property bool hasFan: status.fan_rpm !== undefined && status.fan_rpm !== null
     readonly property bool voltIsSupply: status.voltage_kind === "ext5v"
     readonly property var alerts: status.alerts !== undefined ? status.alerts : []
+    // What happened since the service started, by kind of alert (status.rs, HistoryEntry):
+    // after the first notification of a kind, this and the hourly summary are where it shows
+    readonly property var history: status.history !== undefined ? status.history : []
 
     readonly property color levelColor: level >= 2 ? Kirigami.Theme.negativeTextColor
                                       : level === 1 ? Kirigami.Theme.neutralTextColor
@@ -167,6 +170,26 @@ PlasmoidItem {
             text: i18n("All values are normal")
             color: Kirigami.Theme.positiveTextColor
         }
+        // Since the service started: one line per kind of alert, with the time of the last one
+        Kirigami.Heading {
+            level: 5
+            visible: root.history.length > 0
+            text: i18n("Since the service started")
+            Layout.topMargin: Kirigami.Units.smallSpacing
+        }
+        Repeater {
+            model: root.history
+            delegate: PlasmaComponents3.Label {
+                required property var modelData
+                text: modelData.last
+                      ? modelData.text + " · " + i18n("last at %1", new Date(modelData.last * 1000).toLocaleTimeString(Qt.locale(), Locale.ShortFormat))
+                      : modelData.text
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+                opacity: 0.8
+            }
+        }
+
         PlasmaComponents3.Label {
             visible: root.status.undervoltage_past === true && root.status.undervoltage_now !== true
             text: i18n("An under-voltage happened since the boot")

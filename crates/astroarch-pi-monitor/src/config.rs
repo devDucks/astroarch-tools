@@ -13,9 +13,9 @@ const HEADER: &str = "\
 # thresholds: temperature in °C; voltage in V, on the 5 V input (Raspberry Pi 5 only).
 #   The Raspberry Pi firmware throttles from 80 °C and flags an under-voltage under ~4.63 V;
 #   on a PC (x86) the defaults are 90 and 98 °C.
-# notifications: repeat_critical_minutes = 0 sends each notification only once;
-#   an alert that goes away and comes back is notified again renotify_minutes after
-#   its last notification at the earliest (0: at every return).
+# notifications: the first time a kind of alert appears, or gets worse, is notified at
+#   once; after that it is counted, and one summary every summary_minutes says what
+#   happened, only if something did (0: no summary).
 # monitor: flag_hold_secs, how long the firmware's under-voltage and throttling flags
 #   stay an alert after they were last seen (they blink; 0: only while set).
 ";
@@ -24,16 +24,14 @@ const HEADER: &str = "\
 #[serde(default)]
 pub struct Notifications {
     pub enabled: bool,
-    /// While something is critical, notify again every this many minutes (0: never)
-    pub repeat_critical_minutes: u64,
-    /// An alert that went away and came back is notified again this many minutes after its
-    /// last notification at the earliest (0: at every return)
-    pub renotify_minutes: u64,
+    /// One summary notification every this many minutes, if something happened (0: none).
+    /// The settings of the earlier versions (repeat_critical_minutes) are ignored
+    pub summary_minutes: u64,
 }
 
 impl Default for Notifications {
     fn default() -> Self {
-        Self { enabled: true, repeat_critical_minutes: 10, renotify_minutes: 5 }
+        Self { enabled: true, summary_minutes: 60 }
     }
 }
 
@@ -90,8 +88,8 @@ impl Config {
         if self.monitor.flag_hold_secs > 3600 {
             return Err("flag_hold_secs must be between 0 and 3600 seconds".into());
         }
-        if self.notifications.renotify_minutes > 1440 || self.notifications.repeat_critical_minutes > 1440 {
-            return Err("renotify_minutes and repeat_critical_minutes must be between 0 and 1440".into());
+        if self.notifications.summary_minutes > 1440 {
+            return Err("summary_minutes must be between 0 and 1440".into());
         }
         Ok(())
     }
@@ -157,9 +155,9 @@ mod tests {
         assert_eq!(c.thresholds.temp_warn, 65.0);
         assert_eq!(c.thresholds.temp_crit, Thresholds::for_this_board().temp_crit);
         assert_eq!(c.notifications, Notifications::default());
-        // A file of the first version (no flag_hold_secs, no renotify_minutes)
+        // A file of the first version (repeat_critical_minutes, no flag_hold_secs)
         let c = Config::from_toml("[notifications]\nenabled = false\nrepeat_critical_minutes = 10\n[monitor]\ninterval_secs = 5\n").unwrap();
-        assert_eq!((c.monitor.flag_hold_secs, c.notifications.renotify_minutes), (60, 5));
+        assert_eq!((c.monitor.flag_hold_secs, c.notifications.summary_minutes), (60, 60));
         assert!(!c.notifications.enabled);
     }
 
@@ -169,7 +167,7 @@ mod tests {
         assert!(Config::from_toml("[thresholds]\ntemp_warn = 99.0\n").is_err());
         assert!(Config::from_toml("[monitor]\ninterval_secs = 0\n").is_err());
         assert!(Config::from_toml("[monitor]\nflag_hold_secs = 4000\n").is_err());
-        assert!(Config::from_toml("[notifications]\nrenotify_minutes = 2000\n").is_err());
+        assert!(Config::from_toml("[notifications]\nsummary_minutes = 2000\n").is_err());
         assert!(Config::from_toml("not toml at all [").is_err());
     }
 }

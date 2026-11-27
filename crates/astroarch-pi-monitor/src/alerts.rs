@@ -1,9 +1,8 @@
-//! Thresholds, alert levels (with hysteresis) and when a notification is due.
+//! Thresholds and alert levels (with hysteresis, and the hold of the firmware flags).
 //! Pure logic, no I/O: everything here is unit tested.
 
 use crate::sensors::{Board, Reading, VoltageKind};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 /// A temperature alert ends once the value is this much under its threshold (degrees)
@@ -15,15 +14,10 @@ pub const VOLT_HYSTERESIS: f64 = 0.05;
 /// daemon started counts: a Raspberry Pi 5 has its fan device (`pwmfan`) and duty cycle
 /// even with nothing on the fan connector, and a fan without a speed wire always reads 0
 pub const FAN_STALL_SAMPLES: u32 = 5;
-/// After a failed notification (no notification server yet), try again after this delay
-const NOTIFY_RETRY: Duration = Duration::from_secs(30);
 /// The firmware flags (under-voltage, throttling) blink: a supply that sags under load sets
 /// and clears them every few seconds. They stay an alert this long after they were last seen,
-/// so a blinking flag is one alert, not one per blink (`[monitor] flag_hold_secs`)
+/// so a blinking flag is one alert (one episode), not one per blink (`[monitor] flag_hold_secs`)
 pub const FLAG_HOLD: Duration = Duration::from_secs(60);
-/// An alert that went away and comes back is not notified again before this delay after its
-/// last notification (`[notifications] renotify_minutes`)
-pub const RENOTIFY_AFTER: Duration = Duration::from_secs(5 * 60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub enum Level {
@@ -112,14 +106,31 @@ impl Alert {
         }
     }
 
+    pub const TEMPERATURE: u8 = 0;
+    pub const VOLTAGE: u8 = 1;
+    pub const UNDERVOLTAGE: u8 = 2;
+    pub const THROTTLED: u8 = 3;
+    pub const FAN: u8 = 4;
+
     /// The kind of alert, whatever its level and value
     pub fn kind(&self) -> u8 {
         match self {
-            Alert::Temperature { .. } => 0,
-            Alert::Voltage { .. } => 1,
-            Alert::Undervoltage => 2,
-            Alert::Throttled => 3,
-            Alert::FanStalled => 4,
+            Alert::Temperature { .. } => Alert::TEMPERATURE,
+            Alert::Voltage { .. } => Alert::VOLTAGE,
+            Alert::Undervoltage => Alert::UNDERVOLTAGE,
+            Alert::Throttled => Alert::THROTTLED,
+            Alert::FanStalled => Alert::FAN,
+        }
+    }
+
+    /// The name of a kind in the status JSON
+    pub fn kind_id(kind: u8) -> &'static str {
+        match kind {
+            Alert::TEMPERATURE => "temperature",
+            Alert::VOLTAGE => "voltage",
+            Alert::UNDERVOLTAGE => "undervoltage",
+            Alert::THROTTLED => "throttled",
+            _ => "fan",
         }
     }
 
@@ -270,99 +281,6 @@ impl Evaluator {
     }
 }
 
-/// What the policy remembers of a kind of alert it notified
-#[derive(Debug, Clone, Copy)]
-struct Notified {
-    /// The highest level notified while the alert stayed active
-    level: Level,
-    /// When it was last notified
-    at: Instant,
-    /// The alert went away since that notification
-    gone: bool,
-    /// ... and came back
-    back: bool,
-}
-
-/// Decides when a notification is sent: when an alert appears or gets worse, and again
-/// every `repeat` while something is critical. Nothing is sent for an alert that was
-/// already notified at that level or higher (a critical alert going back to a warning is
-/// not news), and an alert that goes away and comes back is notified again only
-/// `renotify_after` after its last notification (a flapping value is one notification)
-#[derive(Debug)]
-pub struct NotifyPolicy {
-    known: HashMap<u8, Notified>,
-    retry_at: Option<Instant>,
-    renotify_after: Duration,
-}
-
-impl Default for NotifyPolicy {
-    fn default() -> Self {
-        Self { known: HashMap::new(), retry_at: None, renotify_after: RENOTIFY_AFTER }
-    }
-}
-
-impl NotifyPolicy {
-    /// How long after its last notification an alert that came back is notified again
-    pub fn set_renotify_after(&mut self, after: Duration) {
-        self.renotify_after = after;
-    }
-
-    pub fn due(&mut self, alerts: &[Alert], now: Instant, repeat: Option<Duration>) -> bool {
-        let quiet = self.renotify_after;
-        let since = |n: &Notified| now.saturating_duration_since(n.at);
-        // An alert that is gone is forgotten once its quiet time is over: if it comes back
-        // after that, it is new
-        self.known.retain(|kind, n| {
-            if alerts.iter().any(|a| a.kind() == *kind) {
-                if n.gone {
-                    n.gone = false;
-                    n.back = true;
-                }
-                true
-            } else {
-                n.gone = true;
-                since(n) < quiet
-            }
-        });
-        if alerts.is_empty() {
-            self.retry_at = None;
-            return false;
-        }
-        if self.retry_at.is_some_and(|t| now < t) {
-            return false;
-        }
-        let is_new = alerts.iter().any(|a| match self.known.get(&a.kind()) {
-            None => true,
-            // Worse than notified, or back after its quiet time
-            Some(n) => a.level() > n.level || (n.back && since(n) >= quiet),
-        });
-        let repeat_due = repeat.is_some_and(|every| {
-            alerts
-                .iter()
-                .filter(|a| a.level() == Level::Critical)
-                .any(|a| self.known.get(&a.kind()).is_some_and(|n| since(n) >= every))
-        });
-        is_new || repeat_due
-    }
-
-    /// The notification was delivered
-    pub fn sent(&mut self, alerts: &[Alert], now: Instant) {
-        for a in alerts {
-            let n = self.known.entry(a.kind()).or_insert(Notified { level: a.level(), at: now, gone: false, back: false });
-            n.level = n.level.max(a.level());
-            n.at = now;
-            n.gone = false;
-            n.back = false;
-        }
-        self.retry_at = None;
-    }
-
-    /// The notification could not be delivered: try again later, not at every sample
-    pub fn failed(&mut self, now: Instant) {
-        self.retry_at = Some(now + NOTIFY_RETRY);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -488,46 +406,6 @@ mod tests {
         assert_eq!(e.evaluate_at(&flag(false), &t, at(72)).level, Level::Ok);
     }
 
-    /// Runs `samples` samples of `reading(i)` every 2 s through the evaluator and the policy,
-    /// as the daemon does; returns (notifications, times it went back to normal)
-    fn run(e: &mut Evaluator, p: &mut NotifyPolicy, samples: u64, reading: impl Fn(u64) -> Reading) -> (u32, u32) {
-        let (t, t0) = (Thresholds::default(), Instant::now());
-        let (mut sent, mut normal, mut active) = (0, 0, false);
-        for i in 0..samples {
-            let now = t0 + Duration::from_secs(2 * i);
-            let ev = e.evaluate_at(&reading(i), &t, now);
-            if p.due(&ev.alerts, now, Some(Duration::from_secs(600))) {
-                p.sent(&ev.alerts, now);
-                sent += 1;
-            }
-            if active && ev.alerts.is_empty() {
-                normal += 1;
-            }
-            active = !ev.alerts.is_empty();
-        }
-        (sent, normal)
-    }
-
-    #[test]
-    fn a_blinking_undervoltage_is_one_notification() {
-        // Set at every other sample for 60 s (it gave 15 notifications before the hold)
-        let (mut e, mut p) = (Evaluator::default(), NotifyPolicy::default());
-        assert_eq!(run(&mut e, &mut p, 30, |i| flag(i % 2 == 0)), (1, 0));
-        // Then a steady supply: back to normal once, after the hold
-        let (mut e, mut p) = (Evaluator::default(), NotifyPolicy::default());
-        assert_eq!(run(&mut e, &mut p, 30 + 60, |i| flag(i < 30 && i % 2 == 0)), (1, 1));
-    }
-
-    #[test]
-    fn a_flag_blinking_slower_than_the_hold_is_notified_at_most_every_renotify_after() {
-        // Set for one sample every 90 s, for 20 minutes: each blink outlives the hold, so
-        // the alert comes and goes; the notifications are RENOTIFY_AFTER (5 min) apart at most
-        let (mut e, mut p) = (Evaluator::default(), NotifyPolicy::default());
-        let (sent, _) = run(&mut e, &mut p, 600, |i| flag(i % 45 == 0));
-        assert!(sent <= 4, "{sent} notifications in 20 minutes");
-        assert!(sent >= 2, "a flag that keeps coming back must be notified again");
-    }
-
     fn fan(rpm: u32, percent: u32) -> Reading {
         Reading { fan_rpm: Some(rpm), fan_percent: Some(percent), ..Reading::default() }
     }
@@ -590,105 +468,5 @@ mod tests {
     fn missing_sensors_make_no_alert() {
         let mut e = Evaluator::default();
         assert_eq!(e.evaluate(&Reading::default(), &Thresholds::default()), Evaluation::default());
-    }
-
-    fn temp_alert(level: Level) -> Alert {
-        Alert::Temperature { level, value: 75.0 }
-    }
-
-    #[test]
-    fn notifies_once_per_new_alert() {
-        let mut p = NotifyPolicy::default();
-        let t0 = Instant::now();
-        let alerts = [temp_alert(Level::Warning)];
-        assert!(p.due(&alerts, t0, None));
-        p.sent(&alerts, t0);
-        // Same alert, a few samples later: nothing
-        assert!(!p.due(&alerts, t0 + Duration::from_secs(2), None));
-        // It gets worse: new notification
-        let worse = [temp_alert(Level::Critical)];
-        assert!(p.due(&worse, t0 + Duration::from_secs(4), None));
-        p.sent(&worse, t0 + Duration::from_secs(4));
-        // A second, different alert appears
-        let two = [temp_alert(Level::Critical), Alert::Undervoltage];
-        assert!(p.due(&two, t0 + Duration::from_secs(6), None));
-    }
-
-    #[test]
-    fn an_alert_that_gets_better_is_not_notified() {
-        let mut p = NotifyPolicy::default();
-        let t0 = Instant::now();
-        let crit = [temp_alert(Level::Critical)];
-        assert!(p.due(&crit, t0, None));
-        p.sent(&crit, t0);
-        // Critical -> warning: not news
-        let warn = [temp_alert(Level::Warning)];
-        assert!(!p.due(&warn, t0 + Duration::from_secs(2), None));
-        // And back to critical while it never went away: already notified
-        assert!(!p.due(&crit, t0 + Duration::from_secs(4), None));
-        // Another kind of alert at the warning level is new
-        let two = [temp_alert(Level::Warning), Alert::FanStalled];
-        assert!(p.due(&two, t0 + Duration::from_secs(6), None));
-    }
-
-    #[test]
-    fn notifies_again_after_the_alert_went_away() {
-        let mut p = NotifyPolicy::default();
-        let t0 = Instant::now();
-        let alerts = [temp_alert(Level::Warning)];
-        assert!(p.due(&alerts, t0, None));
-        p.sent(&alerts, t0);
-        assert!(!p.due(&[], t0 + Duration::from_secs(2), None));
-        // Back at once: a flap, already notified
-        assert!(!p.due(&alerts, t0 + Duration::from_secs(4), None));
-        // Still there RENOTIFY_AFTER after the notification: notified again
-        assert!(p.due(&alerts, t0 + RENOTIFY_AFTER, None));
-        p.sent(&alerts, t0 + RENOTIFY_AFTER);
-        // Gone for longer than RENOTIFY_AFTER: forgotten, new when it comes back
-        let later = t0 + RENOTIFY_AFTER * 3;
-        assert!(!p.due(&[], t0 + RENOTIFY_AFTER + Duration::from_secs(2), None));
-        assert!(!p.due(&[], later, None));
-        assert!(p.due(&alerts, later + Duration::from_secs(2), None));
-    }
-
-    #[test]
-    fn a_quiet_time_of_zero_notifies_every_return() {
-        let mut p = NotifyPolicy::default();
-        p.set_renotify_after(Duration::ZERO);
-        let t0 = Instant::now();
-        let alerts = [temp_alert(Level::Warning)];
-        assert!(p.due(&alerts, t0, None));
-        p.sent(&alerts, t0);
-        assert!(!p.due(&[], t0 + Duration::from_secs(2), None));
-        assert!(p.due(&alerts, t0 + Duration::from_secs(4), None));
-    }
-
-    #[test]
-    fn repeats_only_critical_alerts() {
-        let mut p = NotifyPolicy::default();
-        let t0 = Instant::now();
-        let every = Some(Duration::from_secs(600));
-
-        let warn = [temp_alert(Level::Warning)];
-        p.sent(&warn, t0);
-        assert!(!p.due(&warn, t0 + Duration::from_secs(3600), every));
-
-        let crit = [temp_alert(Level::Critical)];
-        p.sent(&crit, t0);
-        assert!(!p.due(&crit, t0 + Duration::from_secs(599), every));
-        assert!(p.due(&crit, t0 + Duration::from_secs(600), every));
-        // Repeat switched off
-        assert!(!p.due(&crit, t0 + Duration::from_secs(6000), None));
-    }
-
-    #[test]
-    fn a_failed_notification_is_retried_later_not_at_every_sample() {
-        let mut p = NotifyPolicy::default();
-        let t0 = Instant::now();
-        let alerts = [temp_alert(Level::Critical)];
-        assert!(p.due(&alerts, t0, None));
-        p.failed(t0);
-        assert!(!p.due(&alerts, t0 + Duration::from_secs(2), None));
-        assert!(p.due(&alerts, t0 + Duration::from_secs(31), None));
     }
 }

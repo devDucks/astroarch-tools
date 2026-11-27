@@ -1,11 +1,57 @@
 //! The status: what the daemon answers to `GetStatus`, what `astroarch-pi-monitor status
 //! --json` prints, and what the Plasma widget reads.
 
-use crate::alerts::{Evaluation, Thresholds};
+use crate::alerts::{Alert, Evaluation, Thresholds};
 use crate::config::Config;
+use crate::history::Stats;
 use crate::i18n::{self, Lang};
 use crate::sensors::{Board, Reading};
 use serde::{Deserialize, Serialize};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+/// Unix time in seconds
+pub fn unix(t: SystemTime) -> Option<u64> {
+    t.duration_since(UNIX_EPOCH).ok().map(|d| d.as_secs())
+}
+
+/// One kind of alert since the daemon started: what the widget shows instead of a
+/// notification for each time it happens
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HistoryEntry {
+    /// "temperature", "voltage", "undervoltage", "throttled" or "fan"
+    pub kind: String,
+    /// One line, in the language of the session: "Under-voltage: 8 times (lowest 4.62 V,
+    /// 3 min in total, back to normal)"
+    pub text: String,
+    /// Episodes (a blinking firmware flag is one, see flag_hold_secs)
+    pub count: u32,
+    pub total_secs: u64,
+    /// The highest °C (temperature), the lowest V (voltage, under-voltage) during them
+    pub extreme: Option<f64>,
+    /// Unix times (s): start of the first and of the last episode, end of the last one
+    pub first: Option<u64>,
+    pub last: Option<u64>,
+    pub last_end: Option<u64>,
+    /// An episode is going on
+    pub active: bool,
+}
+
+impl HistoryEntry {
+    pub fn new(kind: u8, s: &Stats, lang: Lang) -> HistoryEntry {
+        HistoryEntry {
+            kind: Alert::kind_id(kind).to_string(),
+            text: i18n::episodes(lang, kind, s),
+            count: s.count,
+            total_secs: s.total.as_secs(),
+            extreme: s.extreme,
+            first: s.first.and_then(unix),
+            last: s.last.and_then(unix),
+            last_end: s.last_end.and_then(unix),
+            active: s.active,
+        }
+    }
+}
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -38,6 +84,10 @@ pub struct Status {
     pub notifications: bool,
     /// false when the daemon is not running and the values were read directly
     pub daemon: bool,
+    /// What happened since the daemon started (Unix time `since`), by kind of alert; empty
+    /// without the daemon
+    pub history: Vec<HistoryEntry>,
+    pub since: Option<u64>,
 }
 
 impl Status {
@@ -67,6 +117,8 @@ impl Status {
             thresholds: cfg.thresholds,
             notifications: cfg.notifications.enabled,
             daemon,
+            history: Vec::new(),
+            since: None,
         }
     }
 
@@ -103,6 +155,12 @@ impl Status {
         }
         if self.undervoltage_past && !self.undervoltage_now {
             out.push_str("  (an under-voltage happened since the boot)\n");
+        }
+        if !self.history.is_empty() {
+            out.push_str("since the service started:\n");
+            for h in &self.history {
+                out.push_str(&format!("  {}\n", h.text));
+            }
         }
         if !self.daemon {
             out.push_str("(the daemon is not running: no notifications)\n");
