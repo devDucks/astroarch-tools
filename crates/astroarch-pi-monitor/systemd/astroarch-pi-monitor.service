@@ -8,6 +8,8 @@ BusName=org.astroarch.PiMonitor
 ExecStart=@BIN@ daemon
 Restart=on-failure
 RestartSec=5
+# 3: another daemon already owns the bus name (started by hand): not a reason to retry
+RestartPreventExitStatus=3
 Nice=10
 
 [Install]

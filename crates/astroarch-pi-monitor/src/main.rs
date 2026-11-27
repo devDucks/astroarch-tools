@@ -60,7 +60,6 @@ fn parse_set(args: impl Iterator<Item = String>) -> Result<client::Changes, Stri
 
 async fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     match args.next().as_deref() {
-        Some("daemon") => daemon::run().await.map_err(|e| e.to_string()),
         Some("status") => {
             let json = match args.next().as_deref() {
                 None => false,
@@ -105,7 +104,21 @@ async fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
 // One thread is plenty: a sensor sample every few seconds, and a client that lives 10 ms
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
-    match run(std::env::args().skip(1)).await {
+    let mut args = std::env::args().skip(1).peekable();
+    if args.peek().map(String::as_str) == Some("daemon") {
+        return match daemon::run().await {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("astroarch-pi-monitor: {e}");
+                if e.is::<daemon::AlreadyRunning>() {
+                    ExitCode::from(daemon::EXIT_ALREADY_RUNNING)
+                } else {
+                    ExitCode::FAILURE
+                }
+            }
+        };
+    }
+    match run(args).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("astroarch-pi-monitor: {e}");

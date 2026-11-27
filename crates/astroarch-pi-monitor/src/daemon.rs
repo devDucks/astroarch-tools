@@ -24,11 +24,28 @@ use std::time::{Duration, Instant};
 use tokio::sync::Notify;
 use zbus::object_server::SignalEmitter;
 use zbus::zvariant::Value;
+use zbus::fdo::{RequestNameFlags, RequestNameReply};
 use zbus::{connection, fdo, interface, proxy};
 
 pub const BUS_NAME: &str = "org.astroarch.PiMonitor";
 pub const OBJECT_PATH: &str = "/org/astroarch/PiMonitor";
 pub const INTERFACE: &str = "org.astroarch.PiMonitor1";
+
+/// The exit status when another daemon runs already: the unit does not restart for it
+/// (`RestartPreventExitStatus=3`)
+pub const EXIT_ALREADY_RUNNING: u8 = 3;
+
+/// Another daemon owns org.astroarch.PiMonitor on this session bus
+#[derive(Debug)]
+pub struct AlreadyRunning;
+
+impl std::fmt::Display for AlreadyRunning {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "another astroarch-pi-monitor daemon already runs on this session bus ({BUS_NAME}); stop it first (systemctl --user stop astroarch-pi-monitor)")
+    }
+}
+
+impl std::error::Error for AlreadyRunning {}
 
 /// How long a call to the notification server may take. The bus never times out a call by
 /// itself: a frozen Plasma shell would otherwise stop the sampling loop for good
@@ -163,11 +180,20 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let wake = Arc::new(Notify::new());
 
     let conn = connection::Builder::session()?
-        .name(BUS_NAME)?
         .serve_at(OBJECT_PATH, PiMonitor { state: state.clone(), wake: wake.clone() })?
         .build()
         .await
-        .map_err(|e| format!("cannot own {BUS_NAME} on the session bus (already running?): {e}"))?;
+        .map_err(|e| format!("cannot connect to the session bus: {e}"))?;
+    // DoNotQueue: without it a second daemon waits in the bus's queue for the name, and
+    // meanwhile samples and notifies like the first one (twice the notifications)
+    match conn.request_name_with_flags(BUS_NAME, RequestNameFlags::DoNotQueue.into()).await {
+        Ok(RequestNameReply::PrimaryOwner | RequestNameReply::AlreadyOwner) => {}
+        // zbus turns Exists into the NameTaken error
+        Ok(RequestNameReply::Exists | RequestNameReply::InQueue) | Err(zbus::Error::NameTaken) => {
+            return Err(Box::new(AlreadyRunning))
+        }
+        Err(e) => return Err(format!("cannot own {BUS_NAME} on the session bus: {e}").into()),
+    }
     let notifications = NotificationsProxy::new(&conn).await?;
     let iface_ref = conn.object_server().interface::<_, PiMonitor>(OBJECT_PATH).await?;
 
