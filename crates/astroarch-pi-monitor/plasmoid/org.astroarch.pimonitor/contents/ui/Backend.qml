@@ -20,6 +20,13 @@ QtObject {
     // Neither the service nor the command answers
     property bool failed: false
 
+    // Polls in a row that found no service: each one doubles the wait for the next, from
+    // pollSeconds up to maxWaitSeconds (2, 4, 8 ... 60 s), so a stopped service does not
+    // mean a process every 2 s. The first answer of the service brings it back to pollSeconds
+    property int misses: 0
+    readonly property int maxWaitSeconds: 60
+    readonly property int waitSeconds: Math.min(maxWaitSeconds, Math.max(1, pollSeconds) * Math.pow(2, misses))
+
     // The answer to apply(): `message` is empty on success, else the reason
     signal applied(bool ok, string message)
 
@@ -54,9 +61,17 @@ QtObject {
             } catch (e) {
                 backend.failed = true;
             }
+            backend.misses = 0;
         }, reply => {
-            // No service: a direct reading through the command
-            runner.run("status --json");
+            // 2^6 x 1 s is already over maxWaitSeconds
+            backend.misses = Math.min(backend.misses + 1, 6);
+            if (backend.notRunning(reply)) {
+                // No service: a direct reading through the command
+                runner.run("status --json");
+            } else {
+                // The service is there but does not answer properly: no command either
+                backend.failed = true;
+            }
         });
     }
 
@@ -80,7 +95,7 @@ QtObject {
     }
 
     property Timer timer: Timer {
-        interval: Math.max(1, backend.pollSeconds) * 1000
+        interval: backend.waitSeconds * 1000
         repeat: true
         running: true
         triggeredOnStart: true

@@ -146,7 +146,9 @@ session bus with Plasma's own D-Bus module, `org.kde.plasma.workspace.dbus`
 (`SessionBus.asyncCall`). Nothing of ours is loaded into the Plasma shell, no process is
 started, and nothing needs a rebuild after a Qt update. When the service is not running,
 it runs `astroarch-pi-monitor status --json` instead (a direct reading of the sensors), and
-`set` writes the settings to the file.
+`set` writes the settings to the file. Each poll that finds no service doubles the wait for
+the next one (2, 4, 8 … 60 s), so a stopped service costs one process a minute, not one
+every 2 s; the first answer of the service brings the widget back to its refresh interval.
 
 One catch of that module (Plasma 6.8): a call given a `signature` is sent without its
 arguments. `Backend.qml` passes typed values (`DBus.double`, `DBus.bool`) and no signature.
