@@ -73,6 +73,7 @@ with a safety backup first.
 | [`astroarch-locale-module`](crates/astroarch-locale-module) | Country, language, keyboard layout and variant (`locale-gen`, `localectl`, the Plasma session layout) |
 | [`astroarch-software-installer`](crates/astroarch-software-installer) | Extra astronomy software, from a TOML list, installed or removed with pacman |
 | `astroarch-sys-manager` | Services: Bluetooth, file transfer (FTP), USB power (and gpsd in its own window) |
+| [`astroarch-pi-monitor`](crates/astroarch-pi-monitor) | Temperature, 5 V input, fan and firmware flags (under-voltage, throttling) of the Raspberry Pi, the CPU temperature of a PC: a user service that notifies when a threshold is exceeded, and a Plasma 6 panel widget |
 | `astroarch-build` | The shared `build.rs` code (QML modules, translations) |
 
 The Control Center does not copy the other tools: its pages compile in their code (symbolic
@@ -104,8 +105,10 @@ Translations: `qsTr()` in the QML, `.ts` files compiled by `build.rs` with `lrel
 
 ## Credits
 
-The backup tool, the locale module, the software installer and the services manager were
-written by [sc74](https://github.com/sc74); the Control Center brings them in one window.
+The backup tool, the locale module, the software installer, the services manager and the Pi
+monitor were written by [sc74](https://github.com/sc74); the Control Center brings them in
+one window.
 
 License: MIT (`LICENSE`), except `astroarch-software-installer`, GPL-3.0-or-later (its
-`Cargo.toml`).
+`Cargo.toml`), and the two alert icons of `astroarch-pi-monitor` (`icons/`), derived from
+the Breeze icon `temperature-warm`, LGPL-3.0-or-later.

@@ -127,7 +127,7 @@ and Spanish, after the session's language.
     interval_secs = 2
     flag_hold_secs = 60
 
-Change them in the widget's settings page (*Configure…* → *Apply the thresholds*), or:
+Change them in the widget's settings page (*Configure…*, then *Apply* or *OK*), or:
 
     astroarch-pi-monitor set --temp-warn 65 --temp-crit 78 --notifications on
 
@@ -176,6 +176,11 @@ every 2 s; the first answer of the service brings the widget back to its refresh
 
 One catch of that module (Plasma 6.8): a call given a `signature` is sent without its
 arguments. `Backend.qml` passes typed values (`DBus.double`, `DBus.bool`) and no signature.
+
+## License
+
+MIT, like the rest of the repository, except the two alert icons (`icons/`): they are the
+Breeze icon `temperature-warm` (KDE) with a coloured mercury, LGPL-3.0-or-later.
 
 ## Tests
 
