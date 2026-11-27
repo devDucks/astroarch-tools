@@ -185,6 +185,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     loop {
         let (cfg, lang) = (state.read().unwrap().config.clone(), Lang::detect());
         let reading = sensors.read().await;
+        evaluator.set_hold(Duration::from_secs(cfg.monitor.flag_hold_secs));
+        policy.set_renotify_after(Duration::from_secs(cfg.notifications.renotify_minutes * 60));
         let eval = evaluator.evaluate(&reading, &cfg.thresholds);
         let status = Status::build(Board::this(), &model, &reading, &eval, &cfg, lang, true);
         state.write().unwrap().status = status.clone();

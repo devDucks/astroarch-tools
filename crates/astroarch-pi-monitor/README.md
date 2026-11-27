@@ -52,8 +52,8 @@ Alerts, each with a hysteresis so a value hovering around a threshold does not f
 |---|---|---|
 | Temperature | warning / critical | from 70 °C / from 80 °C (PC: 90 °C / 98 °C) |
 | 5 V input voltage (Pi 5) | warning / critical | under 4.75 V / under 4.63 V |
-| Under-voltage reported by the firmware | critical | |
-| CPU throttled by the firmware | warning | |
+| Under-voltage reported by the firmware | critical | held 60 s after the flag was last seen |
+| CPU throttled by the firmware | warning | held 60 s after the flag was last seen |
 | Fan not turning: asked to turn (duty cycle above 0) and 0 rpm for 5 samples in a row (10 s) | warning | |
 
 The Raspberry Pi firmware throttles from 80 °C and flags an under-voltage under about
@@ -62,12 +62,19 @@ Ryzen 7 8845HS mini PC during a compile) and throttles itself at 100 °C, hence 
 defaults. On a Pi 4 only the firmware's under-voltage flag raises a
 voltage alert.
 
+The firmware flags blink: a supply that sags under load (a camera, a mount and a dew heater
+on USB) sets and clears the under-voltage bit every few seconds. Each flag therefore stays an
+alert for `flag_hold_secs` (60 s) after it was last seen: a blinking flag is one alert, and
+"back to normal" comes once, a minute after the last blink.
+
 ## Notifications
 
 Sent by the daemon (so also without the widget): when an alert appears or gets worse, and
 every 10 minutes while something is critical (`repeat_critical_minutes`, 0 to send each
-only once). One notification is replaced, not stacked, and closed when everything is back
-to normal. Critical ones stay until closed. If the notification server is not up yet (early
+only once). An alert that goes away and comes back is notified again only
+`renotify_minutes` (5) after its last notification: a value that flaps around a threshold
+gives one notification, not one per flap. One notification is replaced, not stacked, and
+closed when everything is back to normal. Critical ones stay until closed. If the notification server is not up yet (early
 in the session), it is retried 30 s later. Texts are in English, French, German, Italian
 and Spanish, after the session's language.
 
@@ -84,9 +91,11 @@ and Spanish, after the session's language.
     [notifications]
     enabled = true
     repeat_critical_minutes = 10
+    renotify_minutes = 5
 
     [monitor]
     interval_secs = 2
+    flag_hold_secs = 60
 
 Change them in the widget's settings page (*Configure…* → *Apply the thresholds*), or:
 
