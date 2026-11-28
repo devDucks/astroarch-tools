@@ -145,6 +145,12 @@ helper `tar`, `runuser` and `blockdev`. A development build finds the other tool
 executable, and the probe script and the storage and restore helpers in this crate (without
 their polkit policies, pkexec then asks for an administrator password each time).
 
+The "Desktop remote access (RDP)" row of the Network page switches the desktop's krdp between
+the shared HDMI screen and a screen that follows the client window with
+`scripts/astroarch-rdp-mode.sh` of the astroarch repository (in the main user's
+`~/.astroarch`), as the user, no root. The row is hidden for the kiosk user and on systems
+without that script.
+
 Installed, the Data backup, Image storage and Restore pages also need their root helpers and polkit
 policies:
 

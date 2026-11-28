@@ -925,174 +925,174 @@
 <context>
     <name>LanguageView</name>
     <message>
-        <location filename="../qml/LanguageView.qml" line="30"/>
-        <location filename="../qml/LanguageView.qml" line="209"/>
+        <location filename="../qml/LanguageView.qml" line="56"/>
+        <location filename="../qml/LanguageView.qml" line="264"/>
         <source>Country</source>
         <translation>Land</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="30"/>
-        <location filename="../qml/LanguageView.qml" line="234"/>
-        <location filename="../qml/LanguageView.qml" line="333"/>
+        <location filename="../qml/LanguageView.qml" line="56"/>
+        <location filename="../qml/LanguageView.qml" line="344"/>
+        <location filename="../qml/LanguageView.qml" line="484"/>
         <source>Language</source>
         <translation>Sprache</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="30"/>
-        <location filename="../qml/LanguageView.qml" line="334"/>
+        <location filename="../qml/LanguageView.qml" line="56"/>
+        <location filename="../qml/LanguageView.qml" line="485"/>
         <source>Keyboard</source>
         <translation>Tastatur</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="30"/>
-        <location filename="../qml/LanguageView.qml" line="412"/>
+        <location filename="../qml/LanguageView.qml" line="56"/>
+        <location filename="../qml/LanguageView.qml" line="564"/>
         <source>Apply</source>
         <translation>Anwenden</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="79"/>
+        <location filename="../qml/LanguageView.qml" line="105"/>
         <source>Default</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="146"/>
+        <location filename="../qml/LanguageView.qml" line="193"/>
         <source>Applying… Your password may be asked.</source>
         <translation>Wird angewendet… Eventuell wird Ihr Passwort abgefragt.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="159"/>
+        <location filename="../qml/LanguageView.qml" line="206"/>
         <source>Applied. Log out and back in for the new language to apply everywhere.</source>
         <translation>Angewendet. Melden Sie sich ab und wieder an, damit die neue Sprache überall gilt.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="165"/>
+        <location filename="../qml/LanguageView.qml" line="212"/>
         <source>Not applied: the password was refused or the system commands failed.</source>
         <translation>Nicht angewendet: Das Passwort wurde abgelehnt oder die Systembefehle sind fehlgeschlagen.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="199"/>
+        <location filename="../qml/LanguageView.qml" line="254"/>
         <source>The country of your network is proposed. Its languages and keyboards are proposed in the next steps.</source>
         <translation>Das Land Ihres Netzwerks wird vorgeschlagen. Seine Sprachen und Tastaturen werden in den nächsten Schritten vorgeschlagen.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="200"/>
+        <location filename="../qml/LanguageView.qml" line="255"/>
         <source>Choose your country: its languages and keyboards are proposed in the next steps. You can also skip this step.</source>
         <translation>Wählen Sie Ihr Land: Seine Sprachen und Tastaturen werden in den nächsten Schritten vorgeschlagen. Sie können diesen Schritt auch überspringen.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="210"/>
+        <location filename="../qml/LanguageView.qml" line="265"/>
         <source>Search a country…</source>
         <translation>Land suchen…</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="225"/>
+        <location filename="../qml/LanguageView.qml" line="280"/>
         <source>The language of the menus and programs, and the formats of dates and numbers.</source>
         <translation>Die Sprache der Menüs und Programme sowie die Formate von Datum und Zahlen.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="235"/>
+        <location filename="../qml/LanguageView.qml" line="345"/>
         <source>Search a language…</source>
         <translation>Sprache suchen…</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="258"/>
-        <location filename="../qml/LanguageView.qml" line="268"/>
+        <location filename="../qml/LanguageView.qml" line="409"/>
+        <location filename="../qml/LanguageView.qml" line="419"/>
         <source>Layout</source>
         <translation>Belegung</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="269"/>
+        <location filename="../qml/LanguageView.qml" line="420"/>
         <source>Search a layout…</source>
         <translation>Belegung suchen…</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="279"/>
-        <location filename="../qml/LanguageView.qml" line="290"/>
+        <location filename="../qml/LanguageView.qml" line="430"/>
+        <location filename="../qml/LanguageView.qml" line="441"/>
         <source>Variant</source>
         <translation>Variante</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="291"/>
+        <location filename="../qml/LanguageView.qml" line="442"/>
         <source>Search a variant…</source>
         <translation>Variante suchen…</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="299"/>
+        <location filename="../qml/LanguageView.qml" line="450"/>
         <source>To test it, try the layout, then type in the field. It is used in this session only, and put back unless you apply it.</source>
         <translation>Zum Testen die Belegung ausprobieren und dann in das Feld tippen. Sie gilt nur in dieser Sitzung und wird zurückgesetzt, wenn Sie sie nicht anwenden.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="308"/>
+        <location filename="../qml/LanguageView.qml" line="459"/>
         <source>Type here to test the keyboard</source>
         <translation>Hier tippen, um die Tastatur zu testen</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="312"/>
+        <location filename="../qml/LanguageView.qml" line="463"/>
         <source>Try this layout</source>
         <translation>Diese Belegung ausprobieren</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="316"/>
+        <location filename="../qml/LanguageView.qml" line="467"/>
         <source>The layout could not be tried in this session.</source>
         <translation>Die Belegung konnte in dieser Sitzung nicht ausprobiert werden.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="371"/>
+        <location filename="../qml/LanguageView.qml" line="522"/>
         <source>“Apply” sets them for the whole system and asks for your password. Log out and back in afterwards: open programs keep their language until then.</source>
         <translation>„Anwenden“ legt sie für das ganze System fest und fragt nach Ihrem Passwort. Melden Sie sich danach ab und wieder an: Geöffnete Programme behalten ihre Sprache bis dahin.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="399"/>
+        <location filename="../qml/LanguageView.qml" line="550"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="405"/>
+        <location filename="../qml/LanguageView.qml" line="556"/>
         <source>Back</source>
         <translation>Zurück</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="412"/>
+        <location filename="../qml/LanguageView.qml" line="564"/>
         <source>Next</source>
         <translation>Weiter</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
+        <location filename="../qml/LanguageView.qml" line="293"/>
         <source>Looking up the languages of %1…</source>
         <translation>Sprachen von %1 werden gesucht…</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
+        <location filename="../qml/LanguageView.qml" line="300"/>
         <source>Languages of %1: choose yours.</source>
         <translation>Sprachen von %1: Wählen Sie Ihre.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
+        <location filename="../qml/LanguageView.qml" line="308"/>
         <source>No connection: these are the languages installed for %1.</source>
         <translation>Keine Verbindung: Dies sind die für %1 installierten Sprachen.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
+        <location filename="../qml/LanguageView.qml" line="324"/>
         <source>Another language…</source>
         <translation>Eine andere Sprache…</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
+        <location filename="../qml/LanguageView.qml" line="336"/>
         <source>Back to the languages of %1</source>
         <translation>Zurück zu den Sprachen von %1</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
+        <location filename="../qml/LanguageView.qml" line="365"/>
         <source>Proposed for your country and language.</source>
         <translation>Vorgeschlagen für Ihr Land und Ihre Sprache.</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
+        <location filename="../qml/LanguageView.qml" line="386"/>
         <source>Another keyboard…</source>
         <translation>Eine andere Tastatur…</translation>
     </message>
     <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
+        <location filename="../qml/LanguageView.qml" line="391"/>
         <source>Back to the proposed keyboards</source>
         <translation>Zurück zu den vorgeschlagenen Tastaturen</translation>
     </message>
@@ -1101,47 +1101,47 @@
     <name>Main</name>
     <message>
         <location filename="../qml/Main.qml" line="31"/>
-        <location filename="../qml/Main.qml" line="786"/>
-        <location filename="../qml/Main.qml" line="794"/>
+        <location filename="../qml/Main.qml" line="840"/>
+        <location filename="../qml/Main.qml" line="848"/>
         <source>AstroArch Control Center</source>
         <translation>AstroArch-Kontrollzentrum</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="70"/>
+        <location filename="../qml/Main.qml" line="104"/>
         <source>Network and remote access</source>
         <translation>Netzwerk und Fernzugriff</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="71"/>
+        <location filename="../qml/Main.qml" line="105"/>
         <source>How AstroArch is connected, and how to reach it from another device.</source>
         <translation>Wie AstroArch verbunden ist und wie Sie es von einem anderen Gerät aus erreichen.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="272"/>
+        <location filename="../qml/Main.qml" line="320"/>
         <source>Essentials</source>
         <comment>setup group</comment>
         <translation>Grundlegendes</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="273"/>
+        <location filename="../qml/Main.qml" line="321"/>
         <source>Recommended</source>
         <comment>setup group</comment>
         <translation>Empfohlen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="274"/>
+        <location filename="../qml/Main.qml" line="322"/>
         <source>Optional</source>
         <comment>setup group</comment>
         <translation>Optional</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="275"/>
+        <location filename="../qml/Main.qml" line="323"/>
         <source>More</source>
         <comment>setup group</comment>
         <translation>Weiteres</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="519"/>
+        <location filename="../qml/Main.qml" line="568"/>
         <source>%n profile(s) · e.g. %1</source>
         <translation>
             <numerusform>%n Profil · z. B. %1</numerusform>
@@ -1149,254 +1149,254 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="558"/>
+        <location filename="../qml/Main.qml" line="607"/>
         <source>Connected to %1</source>
         <translation>Verbunden mit %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="559"/>
+        <location filename="../qml/Main.qml" line="608"/>
         <source>Connected to a network</source>
         <translation>Mit einem Netzwerk verbunden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="74"/>
+        <location filename="../qml/Main.qml" line="108"/>
         <source>Home network</source>
         <translation>Heimnetzwerk</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="74"/>
+        <location filename="../qml/Main.qml" line="108"/>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="75"/>
+        <location filename="../qml/Main.qml" line="109"/>
         <source>Network settings</source>
         <translation>Netzwerkeinstellungen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="76"/>
+        <location filename="../qml/Main.qml" line="110"/>
         <source>Field hotspot</source>
         <translation>Hotspot für unterwegs</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="76"/>
-        <location filename="../qml/Main.qml" line="121"/>
-        <location filename="../qml/Main.qml" line="486"/>
+        <location filename="../qml/Main.qml" line="110"/>
+        <location filename="../qml/Main.qml" line="169"/>
+        <location filename="../qml/Main.qml" line="535"/>
         <source>Not set up</source>
         <translation>Nicht eingerichtet</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="77"/>
+        <location filename="../qml/Main.qml" line="111"/>
         <source>For the field, when there is no home network</source>
         <translation>Für unterwegs, wenn kein Heimnetzwerk verfügbar ist</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="78"/>
-        <location filename="../qml/Main.qml" line="124"/>
+        <location filename="../qml/Main.qml" line="112"/>
+        <location filename="../qml/Main.qml" line="172"/>
         <source>Hotspot settings</source>
         <translation>Hotspot-Einstellungen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="79"/>
+        <location filename="../qml/Main.qml" line="113"/>
         <source>Reach it at</source>
         <translation>Erreichbar unter</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="80"/>
+        <location filename="../qml/Main.qml" line="114"/>
         <source>All the addresses are in “How to connect”</source>
         <translation>Alle Adressen finden Sie unter „Verbindung herstellen“</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="85"/>
+        <location filename="../qml/Main.qml" line="133"/>
         <source>Language and time zone</source>
         <translation>Sprache und Zeitzone</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="86"/>
+        <location filename="../qml/Main.qml" line="134"/>
         <source>Check language, keyboard and time zone: they are what the system uses now.</source>
         <translation>Prüfen Sie Sprache, Tastatur und Zeitzone: Das System verwendet sie derzeit.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="87"/>
+        <location filename="../qml/Main.qml" line="135"/>
         <source>These are right</source>
         <translation>Alles richtig</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="91"/>
+        <location filename="../qml/Main.qml" line="139"/>
         <source>Language</source>
         <translation>Sprache</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="92"/>
-        <location filename="../qml/Main.qml" line="94"/>
-        <location filename="../qml/Main.qml" line="100"/>
-        <location filename="../qml/Main.qml" line="117"/>
-        <location filename="../qml/Main.qml" line="123"/>
-        <location filename="../qml/Main.qml" line="131"/>
+        <location filename="../qml/Main.qml" line="140"/>
+        <location filename="../qml/Main.qml" line="142"/>
+        <location filename="../qml/Main.qml" line="148"/>
+        <location filename="../qml/Main.qml" line="165"/>
+        <location filename="../qml/Main.qml" line="171"/>
+        <location filename="../qml/Main.qml" line="179"/>
         <source>Change…</source>
         <translation>Ändern…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="93"/>
+        <location filename="../qml/Main.qml" line="141"/>
         <source>Keyboard</source>
         <translation>Tastatur</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="96"/>
+        <location filename="../qml/Main.qml" line="144"/>
         <source>Country of your network</source>
         <translation>Land Ihres Netzwerks</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="99"/>
+        <location filename="../qml/Main.qml" line="147"/>
         <source>Time zone</source>
         <translation>Zeitzone</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="109"/>
+        <location filename="../qml/Main.qml" line="157"/>
         <source>Passwords</source>
         <translation>Passwörter</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="110"/>
+        <location filename="../qml/Main.qml" line="158"/>
         <source>AstroArch comes with default passwords. Change them, or keep them: both are fine choices.</source>
         <translation>AstroArch wird mit Standardpasswörtern ausgeliefert. Sie können sie ändern oder beibehalten: Beides ist in Ordnung.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="114"/>
+        <location filename="../qml/Main.qml" line="162"/>
         <source>User password</source>
         <translation>Benutzerpasswort</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="116"/>
-        <location filename="../qml/Main.qml" line="129"/>
+        <location filename="../qml/Main.qml" line="164"/>
+        <location filename="../qml/Main.qml" line="177"/>
         <source>Default: astro</source>
         <translation>Standard: astro</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="164"/>
+        <location filename="../qml/Main.qml" line="212"/>
         <source>Bring back your KStars, INDI and PHD2 profiles and settings, and your images if you want, from a data backup, a system backup, an old AstroArch disk or AstroMonitor. A system backup of this computer can also bring the whole system back, to undo an update.</source>
         <translation>Holen Sie Ihre KStars-, INDI- und PHD2-Profile und -Einstellungen zurück, auf Wunsch auch Ihre Bilder: aus einer Datensicherung, einer Systemsicherung, einem alten AstroArch-Datenträger oder AstroMonitor. Eine Systemsicherung dieses Computers kann auch das gesamte System zurückholen, um ein Update rückgängig zu machen.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="198"/>
+        <location filename="../qml/Main.qml" line="246"/>
         <source>A lighter second desktop for the field: it opens only the one or two imaging programs you use, and can reopen them if they close. Reach it by remote desktop on port 3390, next to the main desktop.</source>
         <translation>Ein leichterer zweiter Desktop für unterwegs: Er öffnet nur die ein oder zwei Aufnahmeprogramme, die Sie verwenden, und kann sie wieder öffnen, wenn sie sich schließen. Erreichbar per Remote-Desktop auf Port 3390, neben dem Haupt-Desktop.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="219"/>
+        <location filename="../qml/Main.qml" line="267"/>
         <source>Programs you can add. Installing or removing one asks for your password.</source>
         <translation>Programme, die Sie hinzufügen können. Installieren oder Entfernen fragt nach Ihrem Passwort.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="226"/>
+        <location filename="../qml/Main.qml" line="274"/>
         <source>Devices and services you can switch on. Each one runs in a terminal, which may ask for your password.</source>
         <translation>Geräte und Dienste, die Sie einschalten können. Jeder läuft in einem Terminal, das nach Ihrem Passwort fragen kann.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="265"/>
+        <location filename="../qml/Main.qml" line="313"/>
         <source>Turn on</source>
         <translation>Einschalten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="267"/>
+        <location filename="../qml/Main.qml" line="315"/>
         <source>Turn off</source>
         <translation>Ausschalten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="236"/>
+        <location filename="../qml/Main.qml" line="284"/>
         <source>A companion for the night: it watches the imaging session and keeps a copy of your profiles. It runs in a terminal.</source>
         <translation>Ein Begleiter für die Nacht: Er überwacht die Aufnahmesitzung und bewahrt eine Kopie Ihrer Profile auf. Er läuft in einem Terminal.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="238"/>
+        <location filename="../qml/Main.qml" line="286"/>
         <source>Session alerts</source>
         <translation>Sitzungsmeldungen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="238"/>
+        <location filename="../qml/Main.qml" line="286"/>
         <source>To Telegram, to your network, or both</source>
         <translation>An Telegram, in Ihr Netzwerk oder beides</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="239"/>
+        <location filename="../qml/Main.qml" line="287"/>
         <source>Also without internet, on the local network</source>
         <translation>Auch ohne Internet, im lokalen Netzwerk</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="241"/>
+        <location filename="../qml/Main.qml" line="289"/>
         <source>Profile backup</source>
         <translation>Profilsicherung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="241"/>
+        <location filename="../qml/Main.qml" line="289"/>
         <source>KStars, INDI and PHD2 profiles and settings</source>
         <translation>Profile und Einstellungen von KStars, INDI und PHD2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="242"/>
+        <location filename="../qml/Main.qml" line="290"/>
         <source>On the AstroArch server, to restore them on any machine</source>
         <translation>Auf dem AstroArch-Server, um sie auf jedem Rechner wiederherzustellen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="476"/>
+        <location filename="../qml/Main.qml" line="525"/>
         <source>Cannot be checked</source>
         <translation>Nicht prüfbar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="118"/>
-        <location filename="../qml/Main.qml" line="125"/>
-        <location filename="../qml/Main.qml" line="133"/>
+        <location filename="../qml/Main.qml" line="166"/>
+        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="181"/>
         <source>Keep</source>
         <translation>Beibehalten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="100"/>
+        <location filename="../qml/Main.qml" line="148"/>
         <source>Date and time</source>
         <translation>Datum und Uhrzeit</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="117"/>
+        <location filename="../qml/Main.qml" line="165"/>
         <source>Users</source>
         <translation>Benutzer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="119"/>
+        <location filename="../qml/Main.qml" line="167"/>
         <source>Field Wi‑Fi</source>
         <translation>Wi‑Fi für unterwegs</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="121"/>
+        <location filename="../qml/Main.qml" line="169"/>
         <source>Default: astronomy</source>
         <translation>Standard: astronomy</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="122"/>
+        <location filename="../qml/Main.qml" line="170"/>
         <source>On shared Wi‑Fi in the field, anyone nearby could connect</source>
         <translation>In einem gemeinsam genutzten Wi‑Fi unterwegs könnte sich jeder in der Nähe verbinden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="127"/>
+        <location filename="../qml/Main.qml" line="175"/>
         <source>Shared folders</source>
         <translation>Freigegebene Ordner</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="129"/>
+        <location filename="../qml/Main.qml" line="177"/>
         <source>Not set up for this user</source>
         <translation>Für diesen Benutzer nicht eingerichtet</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="130"/>
+        <location filename="../qml/Main.qml" line="178"/>
         <source>To open your files from another computer</source>
         <translation>Um Ihre Dateien von einem anderen Computer zu öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="132"/>
+        <location filename="../qml/Main.qml" line="180"/>
         <source>Shared folders password</source>
         <translation>Passwort der freigegebenen Ordner</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="138"/>
-        <location filename="../qml/Main.qml" line="143"/>
+        <location filename="../qml/Main.qml" line="186"/>
+        <location filename="../qml/Main.qml" line="191"/>
         <source>Update</source>
         <translation>Aktualisierung</translation>
     </message>
@@ -1405,17 +1405,17 @@
         <translation type="vanished">Bringen Sie AstroArch auf den neuesten Stand. Vorher wird eine Systemsicherung angeboten.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="141"/>
+        <location filename="../qml/Main.qml" line="189"/>
         <source>Installed</source>
         <translation>Installierte Version</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="142"/>
+        <location filename="../qml/Main.qml" line="190"/>
         <source>Update now</source>
         <translation>Jetzt aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="144"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>Before updating</source>
         <translation>Vor dem Update</translation>
     </message>
@@ -1428,571 +1428,611 @@
         <translation type="vanished">Standardmäßig angehakt, kann übersprungen werden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="151"/>
+        <location filename="../qml/Main.qml" line="199"/>
         <source>Location and time</source>
         <translation>Standort und Zeit</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="152"/>
+        <location filename="../qml/Main.qml" line="200"/>
         <source>Where you observe from: KStars uses it for pointing and plate solving.</source>
         <translation>Ihr Beobachtungsort: KStars verwendet ihn für die Ausrichtung und das Plate Solving.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="153"/>
+        <location filename="../qml/Main.qml" line="201"/>
         <source>Found in KStars</source>
         <translation>In KStars gefunden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="156"/>
+        <location filename="../qml/Main.qml" line="204"/>
         <source>Observing site</source>
         <translation>Beobachtungsort</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="156"/>
+        <location filename="../qml/Main.qml" line="204"/>
         <source>Not set</source>
         <translation>Nicht festgelegt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="179"/>
+        <location filename="../qml/Main.qml" line="227"/>
         <source>Open KStars</source>
         <translation>KStars öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="221"/>
         <source>Equipment</source>
         <translation>Ausrüstung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="157"/>
+        <location filename="../qml/Main.qml" line="205"/>
         <source>Without a GPS: set it once in KStars, which saves it when it closes</source>
         <translation>Ohne GPS: einmal in KStars festlegen, KStars speichert ihn beim Schließen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="158"/>
+        <location filename="../qml/Main.qml" line="206"/>
         <source>Set in KStars…</source>
         <translation>In KStars festlegen…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="174"/>
+        <location filename="../qml/Main.qml" line="222"/>
         <source>Your Ekos and PHD2 profiles: create them with their own wizards, or bring them from a backup.</source>
         <translation>Ihre Ekos- und PHD2-Profile: Erstellen Sie sie mit den jeweiligen Assistenten oder übernehmen Sie sie aus einer Sicherung.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="175"/>
+        <location filename="../qml/Main.qml" line="223"/>
         <source>Ekos and PHD2 profiles found</source>
         <translation>Ekos- und PHD2-Profile gefunden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="177"/>
+        <location filename="../qml/Main.qml" line="225"/>
         <source>Ekos profiles</source>
         <translation>Ekos-Profile</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="177"/>
+        <location filename="../qml/Main.qml" line="225"/>
         <source>None yet</source>
         <translation>Noch keine</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="178"/>
+        <location filename="../qml/Main.qml" line="226"/>
         <source>In KStars: Ekos, then the profile wizard</source>
         <translation>In KStars: Ekos, dann der Profil-Assistent</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="180"/>
+        <location filename="../qml/Main.qml" line="228"/>
         <source>PHD2 profile</source>
         <translation>PHD2-Profil</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="180"/>
+        <location filename="../qml/Main.qml" line="228"/>
         <source>None with a camera and a mount</source>
         <translation>Keines mit Kamera und Montierung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="181"/>
+        <location filename="../qml/Main.qml" line="229"/>
         <source>Open PHD2</source>
         <translation>PHD2 öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="182"/>
+        <location filename="../qml/Main.qml" line="230"/>
         <source>From a backup</source>
         <translation>Aus einer Sicherung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="182"/>
+        <location filename="../qml/Main.qml" line="230"/>
         <source>Restore my profiles</source>
         <translation>Meine Profile wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="183"/>
+        <location filename="../qml/Main.qml" line="231"/>
         <source>Restore…</source>
         <translation>Wiederherstellen…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="236"/>
         <source>Data backup</source>
         <translation>Datensicherung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="189"/>
+        <location filename="../qml/Main.qml" line="237"/>
         <source>KStars, PHD2 and INDI settings and your images, every 2 hours.</source>
         <translation>Einstellungen von KStars, PHD2 und INDI sowie Ihre Bilder, alle 2 Stunden.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="197"/>
+        <location filename="../qml/Main.qml" line="245"/>
         <source>Kiosk</source>
         <translation>Kiosk</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="205"/>
+        <location filename="../qml/Main.qml" line="253"/>
         <source>Image storage</source>
         <translation>Speicherort der Bilder</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="210"/>
+        <location filename="../qml/Main.qml" line="258"/>
         <source>Not found</source>
         <translation>Nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="218"/>
+        <location filename="../qml/Main.qml" line="266"/>
         <source>More software</source>
         <translation>Weitere Software</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="163"/>
+        <location filename="../qml/Main.qml" line="211"/>
         <source>Restore from a backup</source>
         <translation>Aus einer Sicherung wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="97"/>
+        <location filename="../qml/Main.qml" line="116"/>
+        <source>Desktop remote access (RDP)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="118"/>
+        <source>Changing it disconnects the remote desktop: connect again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="120"/>
+        <source>Shared screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="121"/>
+        <source>Several devices at once, lower latency, at the resolution of the HDMI screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="122"/>
+        <source>Follow the client window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="123"/>
+        <source>One device at a time, the screen takes the size of its window; the HDMI screen shows the login meanwhile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="126"/>
+        <source>Switching the remote desktop…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="127"/>
+        <source>The remote desktop could not be switched.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="145"/>
         <source>Language and keyboard can follow it: you check them before they are applied</source>
         <translation>Sprache und Tastatur können sich danach richten: Sie prüfen sie, bevor sie übernommen werden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="98"/>
+        <location filename="../qml/Main.qml" line="146"/>
         <source>Choose…</source>
         <translation>Auswählen…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="101"/>
+        <location filename="../qml/Main.qml" line="149"/>
         <source>Time zone of your network</source>
         <translation>Zeitzone Ihres Netzwerks</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="102"/>
+        <location filename="../qml/Main.qml" line="150"/>
         <source>Use</source>
         <translation>Übernehmen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="103"/>
+        <location filename="../qml/Main.qml" line="151"/>
         <source>Setting the time zone…</source>
         <translation>Zeitzone wird eingestellt…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="104"/>
+        <location filename="../qml/Main.qml" line="152"/>
         <source>The time zone could not be set.</source>
         <translation>Die Zeitzone konnte nicht eingestellt werden.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="139"/>
+        <location filename="../qml/Main.qml" line="187"/>
         <source>Bring AstroArch up to date. The update makes no backup: make one first if you want a way back.</source>
         <translation>Bringen Sie AstroArch auf den neuesten Stand. Das Update erstellt keine Sicherung: Erstellen Sie vorher eine, wenn Sie zurückkehren können möchten.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="144"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>The update makes no backup</source>
         <translation>Das Update erstellt keine Sicherung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="145"/>
+        <location filename="../qml/Main.qml" line="193"/>
         <source>To have a way back, make a system backup first</source>
         <translation>Um zurückkehren zu können, erstellen Sie zuerst eine Systemsicherung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="146"/>
+        <location filename="../qml/Main.qml" line="194"/>
         <source>Back up…</source>
         <translation>Sichern…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="166"/>
+        <location filename="../qml/Main.qml" line="214"/>
         <source>I’m starting fresh</source>
         <translation>Ich fange neu an</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="190"/>
+        <location filename="../qml/Main.qml" line="238"/>
         <source>The data backup is on</source>
         <translation>Die Datensicherung ist eingeschaltet</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="206"/>
+        <location filename="../qml/Main.qml" line="254"/>
         <source>One folder shared by the main user and the kiosk user, so that both can save their images, sequences and targets in it.</source>
         <translation>Ein Ordner, den der Hauptbenutzer und der Kiosk-Benutzer teilen, damit beide ihre Bilder, Sequenzen und Ziele darin speichern können.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="210"/>
+        <location filename="../qml/Main.qml" line="258"/>
         <source>Folder</source>
         <translation>Ordner</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="211"/>
+        <location filename="../qml/Main.qml" line="259"/>
         <source>Also ~/astro-data in each home</source>
         <translation>Auch ~/astro-data in jedem Home-Ordner</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="212"/>
+        <location filename="../qml/Main.qml" line="260"/>
         <source>Kept on</source>
         <translation>Gespeichert auf</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="213"/>
+        <location filename="../qml/Main.qml" line="261"/>
         <source>Space</source>
         <translation>Speicherplatz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="247"/>
+        <location filename="../qml/Main.qml" line="295"/>
         <source>How to connect</source>
         <translation>Verbindung herstellen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="248"/>
+        <location filename="../qml/Main.qml" line="296"/>
         <source>The addresses to reach AstroArch from another device.</source>
         <translation>Die Adressen, unter denen Sie AstroArch von einem anderen Gerät erreichen.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="250"/>
+        <location filename="../qml/Main.qml" line="298"/>
         <source>Remote desktop</source>
         <translation>Remote-Desktop</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="250"/>
+        <location filename="../qml/Main.qml" line="298"/>
         <source>Kiosk desktop: port 3390</source>
         <translation>Kiosk-Desktop: Port 3390</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="251"/>
-        <location filename="../qml/Main.qml" line="253"/>
-        <location filename="../qml/Main.qml" line="256"/>
+        <location filename="../qml/Main.qml" line="299"/>
+        <location filename="../qml/Main.qml" line="301"/>
+        <location filename="../qml/Main.qml" line="304"/>
         <source>Copy</source>
         <translation>Kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="252"/>
+        <location filename="../qml/Main.qml" line="300"/>
         <source>Web browser</source>
         <translation>Webbrowser</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="254"/>
+        <location filename="../qml/Main.qml" line="302"/>
         <source>Your images</source>
         <translation>Ihre Bilder</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="263"/>
-        <location filename="../qml/Main.qml" line="266"/>
-        <location filename="../qml/Main.qml" line="268"/>
+        <location filename="../qml/Main.qml" line="311"/>
+        <location filename="../qml/Main.qml" line="314"/>
+        <location filename="../qml/Main.qml" line="316"/>
         <source>GPS</source>
         <translation>GPS</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="264"/>
+        <location filename="../qml/Main.qml" line="312"/>
         <source>Position and time from the GPS, when Ekos runs with its GPS driver</source>
         <translation>Position und Uhrzeit vom GPS, wenn Ekos mit seinem GPS-Treiber läuft</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="278"/>
+        <location filename="../qml/Main.qml" line="326"/>
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="279"/>
+        <location filename="../qml/Main.qml" line="327"/>
         <source>Observing</source>
         <translation>Beobachtung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="280"/>
+        <location filename="../qml/Main.qml" line="328"/>
         <source>Data</source>
         <translation>Daten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="281"/>
+        <location filename="../qml/Main.qml" line="329"/>
         <source>Software and services</source>
         <translation>Software und Dienste</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="282"/>
+        <location filename="../qml/Main.qml" line="330"/>
         <source>Connection</source>
         <translation>Verbindung</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="285"/>
+        <location filename="../qml/Main.qml" line="333"/>
         <source>Essential</source>
         <comment>level of one page</comment>
         <translation>Grundlegend</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="286"/>
+        <location filename="../qml/Main.qml" line="334"/>
         <source>Recommended</source>
         <comment>level of one page</comment>
         <translation>Empfohlen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="287"/>
+        <location filename="../qml/Main.qml" line="335"/>
         <source>Optional</source>
         <comment>level of one page</comment>
         <translation>Optional</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="474"/>
+        <location filename="../qml/Main.qml" line="523"/>
         <source>Reading…</source>
         <translation>Wird gelesen…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="476"/>
+        <location filename="../qml/Main.qml" line="525"/>
         <source>Unknown</source>
         <translation>Unbekannt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="489"/>
+        <location filename="../qml/Main.qml" line="538"/>
         <source>System default</source>
         <translation>Systemstandard</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="497"/>
+        <location filename="../qml/Main.qml" line="546"/>
         <source>On</source>
         <translation>An</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="497"/>
+        <location filename="../qml/Main.qml" line="546"/>
         <source>Off</source>
         <translation>Aus</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="497"/>
+        <location filename="../qml/Main.qml" line="546"/>
         <source>Not installed</source>
         <translation>Nicht installiert</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="506"/>
+        <location filename="../qml/Main.qml" line="555"/>
         <source>local time %1</source>
         <translation>Ortszeit %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="511"/>
+        <location filename="../qml/Main.qml" line="560"/>
         <source>Unnamed site</source>
         <translation>Unbenannter Ort</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="529"/>
+        <location filename="../qml/Main.qml" line="578"/>
         <source>Unknown while the drive is not connected</source>
         <translation>Unbekannt, solange das Laufwerk nicht angeschlossen ist</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="530"/>
+        <location filename="../qml/Main.qml" line="579"/>
         <source>%1 free</source>
         <translation>%1 frei</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="532"/>
+        <location filename="../qml/Main.qml" line="581"/>
         <source>%1 used</source>
         <translation>%1 belegt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="536"/>
+        <location filename="../qml/Main.qml" line="585"/>
         <source>Internal disk</source>
         <translation>Internes Laufwerk</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="537"/>
+        <location filename="../qml/Main.qml" line="586"/>
         <source>Drive “%1” · %2</source>
         <translation>Laufwerk „%1“ · %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="538"/>
+        <location filename="../qml/Main.qml" line="587"/>
         <source>Drive “%1” · not connected</source>
         <translation>Laufwerk „%1“ · nicht angeschlossen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="605"/>
+        <location filename="../qml/Main.qml" line="656"/>
         <source>Copied %1.</source>
         <translation>Kopiert: %1.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="615"/>
+        <location filename="../qml/Main.qml" line="667"/>
         <source>“%1” is open in its own window. When you have finished, come back here: this page updates by itself.</source>
         <translation>„%1“ wurde in einem eigenen Fenster geöffnet. Wenn Sie fertig sind, kehren Sie hierher zurück: Diese Seite aktualisiert sich von selbst.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="617"/>
+        <location filename="../qml/Main.qml" line="669"/>
         <source>“%1” is already open.</source>
         <translation>„%1“ ist bereits geöffnet.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="619"/>
+        <location filename="../qml/Main.qml" line="671"/>
         <source>“%1” is not installed on this system.</source>
         <translation>„%1“ ist auf diesem System nicht installiert.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="621"/>
+        <location filename="../qml/Main.qml" line="673"/>
         <source>“%1” could not be started.</source>
         <translation>„%1“ konnte nicht gestartet werden.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="796"/>
+        <location filename="../qml/Main.qml" line="850"/>
         <source>Settings and tools of your AstroArch</source>
         <translation>Einstellungen und Werkzeuge Ihres AstroArch</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="797"/>
+        <location filename="../qml/Main.qml" line="851"/>
         <source>Setup: %1 of %2 done · you can stop at any time</source>
         <translation>Einrichtung: %1 von %2 erledigt · Sie können jederzeit aufhören</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="848"/>
+        <location filename="../qml/Main.qml" line="902"/>
         <source>%1 · anytime</source>
         <translation>%1 · jederzeit</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="850"/>
-        <location filename="../qml/Main.qml" line="1406"/>
+        <location filename="../qml/Main.qml" line="904"/>
+        <location filename="../qml/Main.qml" line="1505"/>
         <source>Done</source>
         <translation>Fertig</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="850"/>
+        <location filename="../qml/Main.qml" line="904"/>
         <source>%1 of %2</source>
         <translation>%1 von %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="897"/>
-        <location filename="../qml/Main.qml" line="1393"/>
+        <location filename="../qml/Main.qml" line="951"/>
+        <location filename="../qml/Main.qml" line="1492"/>
         <source>Set up later</source>
         <translation>Später</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="898"/>
+        <location filename="../qml/Main.qml" line="952"/>
         <source>Not needed</source>
         <translation>Nicht benötigt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="899"/>
+        <location filename="../qml/Main.qml" line="953"/>
         <source>On hold</source>
         <translation>Zurückgestellt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="901"/>
+        <location filename="../qml/Main.qml" line="955"/>
         <source>Kept the defaults</source>
         <translation>Standardwerte beibehalten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="907"/>
+        <location filename="../qml/Main.qml" line="961"/>
         <source>done</source>
         <translation>erledigt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="907"/>
+        <location filename="../qml/Main.qml" line="961"/>
         <source>set up later</source>
         <translation>später</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="908"/>
+        <location filename="../qml/Main.qml" line="962"/>
         <source>not needed</source>
         <translation>nicht benötigt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="908"/>
+        <location filename="../qml/Main.qml" line="962"/>
         <source>on hold</source>
         <translation>zurückgestellt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="908"/>
+        <location filename="../qml/Main.qml" line="962"/>
         <source>to do</source>
         <translation>offen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="977"/>
+        <location filename="../qml/Main.qml" line="1031"/>
         <source>Show setup</source>
         <translation>Einrichtung anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="977"/>
+        <location filename="../qml/Main.qml" line="1031"/>
         <source>I’m done, hide setup</source>
         <translation>Fertig, Einrichtung ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1003"/>
+        <location filename="../qml/Main.qml" line="1057"/>
         <source>You can show the setup again from here.</source>
         <translation>Von hier aus können Sie die Einrichtung wieder anzeigen.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1107"/>
+        <location filename="../qml/Main.qml" line="1161"/>
         <source>On hold: the AstroArch team asks not to update for now (“%1”). This step unlocks by itself when the notice is withdrawn.</source>
         <translation>Zurückgestellt: Das AstroArch-Team bittet darum, vorerst nicht zu aktualisieren („%1“). Dieser Schritt wird automatisch freigegeben, sobald der Hinweis zurückgezogen wird.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="487"/>
+        <location filename="../qml/Main.qml" line="536"/>
         <source>Default kept</source>
         <translation>Standard beibehalten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="240"/>
+        <location filename="../qml/Main.qml" line="288"/>
         <source>Open Astro monitor</source>
         <translation>Astro monitor öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="485"/>
+        <location filename="../qml/Main.qml" line="534"/>
         <source>Changed</source>
         <translation>Geändert</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1206"/>
+        <location filename="../qml/Main.qml" line="1305"/>
         <source>Set before first boot</source>
         <translation>Vor dem ersten Start eingestellt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1231"/>
+        <location filename="../qml/Main.qml" line="1330"/>
         <source>Kept</source>
         <translation>Beibehalten</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1232"/>
+        <location filename="../qml/Main.qml" line="1331"/>
         <source>%1 (not installed)</source>
         <translation>%1 (nicht installiert)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1233"/>
+        <location filename="../qml/Main.qml" line="1332"/>
         <source>%1 (not available for this user)</source>
         <translation>%1 (für diesen Benutzer nicht verfügbar)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1234"/>
+        <location filename="../qml/Main.qml" line="1333"/>
         <source>%1 (checking…)</source>
         <translation>%1 (wird geprüft…)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1398"/>
+        <location filename="../qml/Main.qml" line="1497"/>
         <source>I don’t need this</source>
         <translation>Brauche ich nicht</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1404"/>
+        <location filename="../qml/Main.qml" line="1503"/>
         <source>Finish</source>
         <translation>Abschließen</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1405"/>
+        <location filename="../qml/Main.qml" line="1504"/>
         <source>Next step</source>
         <translation>Nächster Schritt</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1406"/>
+        <location filename="../qml/Main.qml" line="1505"/>
         <source>Continue</source>
         <translation>Weiter</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="225"/>
+        <location filename="../qml/Main.qml" line="273"/>
         <source>Services</source>
         <translation>Dienste</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="235"/>
+        <location filename="../qml/Main.qml" line="283"/>
         <source>Astro monitor</source>
         <translation>Astro-Monitor</translation>
     </message>
