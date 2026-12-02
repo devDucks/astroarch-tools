@@ -31,6 +31,36 @@ ApplicationWindow {
     title: single ? card.page.title : qsTr("AstroArch Control Center")
     color: Kirigami.Theme.backgroundColor
 
+    // Light radio buttons, as in KioskSetup: the Plasma style draws them with the dark theme
+    component CardRadio: RadioButton {
+        id: radio
+        contentItem: Label {
+            leftPadding: radio.indicator.width + 8
+            text: radio.text
+            color: "#1f2d3a"
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.Wrap
+        }
+        indicator: Rectangle {
+            x: radio.leftPadding
+            y: radio.topPadding + (radio.availableHeight - height) / 2
+            implicitWidth: 20
+            implicitHeight: 20
+            radius: 10
+            color: "#ffffff"
+            border.width: 2
+            border.color: radio.visualFocus ? "#3daee9" : (radio.checked ? "#1d6fa5" : "#7d8994")
+            Rectangle {
+                anchors.centerIn: parent
+                width: 10
+                height: 10
+                radius: 5
+                color: "#1d6fa5"
+                visible: radio.checked
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ pages
     // ONE list of pages. To add a page: add an entry here, nothing to change in Rust.
     //   setup:  "essential" | "recommended" | "optional" places it in the setup flow;
@@ -51,7 +81,11 @@ ApplicationWindow {
     //           the row's probe that show it, "on" or "off|missing"; tool: its name in
     //           messages when the label is not), or kind "keep" (stores the row's choice
     //           "kept") / "copy" / "go" (opens the page `page`) / "view" (starts the
-    //           page's view at `step`: its function start(step))
+    //           page's view at `step`: its function start(step)); program: probe whose
+    //           value is the program of the command (a helper found on the system)
+    //   options: the choices of a row, drawn as radio buttons with a line each (value,
+    //           label, sub); the one checked is the row's probe value. Picking one runs
+    //           optionAction with the option's value as its command
     //   view:   "software" shows the programs of the software installer in the page,
     //           "backup" the backup tool (data and system profiles),
     //           "kiosk" the kiosk profiles and apps (KioskSetup.qml),
@@ -77,7 +111,21 @@ ApplicationWindow {
                   sub: qsTr("For the field, when there is no home network"),
                   actions: [ { label: qsTr("Hotspot settings"), command: "kcmshell6 kcm_networkmanagement", hotspot: true } ] },
                 { label: qsTr("Reach it at"), probe: "host", prefill: "hostname",
-                  sub: qsTr("All the addresses are in “How to connect”"), actions: [] }
+                  sub: qsTr("All the addresses are in “How to connect”"), actions: [] },
+                // scripts/astroarch-rdp-mode.sh of the astroarch repository; the kiosk keeps its own
+                { label: qsTr("Desktop remote access (RDP)"), probe: "rdp-mode",
+                  hideWhen: { probe: "rdp-mode", value: "none" },
+                  sub: qsTr("Changing it disconnects the remote desktop: connect again"),
+                  options: [
+                      { value: "shared", label: qsTr("Shared screen"),
+                        sub: qsTr("Several devices at once, lower latency, at the resolution of the HDMI screen") },
+                      { value: "follow", label: qsTr("Follow the client window"),
+                        sub: qsTr("One device at a time, the screen takes the size of its window; the HDMI screen shows the login meanwhile") }
+                  ],
+                  optionAction: { program: "rdp-mode-command", needs: "rdp-mode-command",
+                                  busy: qsTr("Switching the remote desktop…"),
+                                  failed: qsTr("The remote desktop could not be switched.") },
+                  actions: [] }
             ]
         },
         {
@@ -300,6 +348,7 @@ ApplicationWindow {
                                         // counted from its last answer
     property date now: new Date()       // for the local time next to the time zone
     property var failedText: null       // { command, text } of the action started last
+    property string busyCommand: ""     // the command without a window still running (busy)
 
     // The view of the page now shown (the item of its Loader), or null. Only the Loaders of
     // pageContent are read, their item first: the rows box hides with viewWizard, its
@@ -447,7 +496,7 @@ ApplicationWindow {
                     names.add(r.probe)
                 if (r.hideWhen)
                     names.add(r.hideWhen.probe)
-                for (const a of r.actions)
+                for (const a of r.actions.concat(r.optionAction ? [r.optionAction] : []))
                     if (a.needs)
                         names.add(a.needs)
             }
@@ -563,6 +612,8 @@ ApplicationWindow {
         // Network settings opened on the hotspot connection itself
         if (action.hotspot && root.probeOk("hotspot-uuid"))
             return action.command + " --args Uuid=" + root.probes["hotspot-uuid"].value
+        if (action.program)
+            return root.probeOk(action.program) ? root.probes[action.program].value + " " + action.command : ""
         if (action.command.includes("%v"))
             return action.command.replace("%v", root.probeOk(row.probe) ? root.probes[row.probe].value.split("|")[0] : "")
         return action.command
@@ -609,6 +660,7 @@ ApplicationWindow {
         const result = launcher.launch(command, !!action.terminal)
         const name = action.tool || action.label.replace("…", "")
         root.failedText = result === "started" && action.failed ? { command: command, text: action.failed } : null
+        root.busyCommand = result === "started" && action.busy ? command : ""
         if (result === "started" && action.busy) {
             root.message = action.busy
         } else if (result === "started") {
@@ -634,6 +686,8 @@ ApplicationWindow {
         onFinished: (command, ok) => {
             const failed = root.failedText
             root.message = !ok && failed && failed.command === command ? failed.text : ""
+            if (root.busyCommand === command)
+                root.busyCommand = ""
             root.runProbes()
         }
     }
@@ -1185,9 +1239,54 @@ ApplicationWindow {
                                                     spacing: 2
                                                     Label {
                                                         Layout.fillWidth: true
+                                                        visible: !valueRow.modelData.options
                                                         text: root.formatValue(valueRow.modelData)
                                                         color: "#1f2d3a"
                                                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                                                    }
+                                                    // The choices of the row: the one in use is checked
+                                                    Repeater {
+                                                        model: valueRow.modelData.options || []
+
+                                                        ColumnLayout {
+                                                            id: option
+                                                            required property var modelData
+                                                            readonly property var action: Object.assign({}, valueRow.modelData.optionAction,
+                                                                { label: modelData.label, command: modelData.value })
+                                                            // While its command runs, the one picked
+                                                            readonly property bool inUse: root.busyCommand !== ""
+                                                                ? root.busyCommand === root.actionCommand(action, valueRow.modelData)
+                                                                : root.probeOk(valueRow.modelData.probe)
+                                                                  && root.probes[valueRow.modelData.probe].value === modelData.value
+                                                            Layout.fillWidth: true
+                                                            spacing: 0
+
+                                                            CardRadio {
+                                                                id: optionRadio
+                                                                Layout.fillWidth: true
+                                                                // Each in its own layout: checked only as the system says
+                                                                autoExclusive: false
+                                                                text: option.modelData.label
+                                                                checked: option.inUse
+                                                                enabled: root.actionState(option.action) === "ok" && root.busyCommand === ""
+                                                                Accessible.name: text + " · " + valueRow.modelData.label
+                                                                onToggled: {
+                                                                    if (!option.inUse)
+                                                                        root.runAction(card.page, valueRow.modelData, option.action)
+                                                                    // Checked by the system, not by the click
+                                                                    checked = Qt.binding(() => option.inUse)
+                                                                }
+                                                            }
+                                                            Label {
+                                                                Layout.fillWidth: true
+                                                                Layout.leftMargin: optionRadio.leftPadding + optionRadio.indicator.width + 8
+                                                                Layout.bottomMargin: 4
+                                                                text: option.modelData.sub || ""
+                                                                color: "#5d6d7e"
+                                                                font: Kirigami.Theme.smallFont
+                                                                wrapMode: Text.Wrap
+                                                            }
+                                                        }
                                                     }
                                                     Label {
                                                         Layout.fillWidth: true

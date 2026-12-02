@@ -132,6 +132,13 @@ image_locale() {
     [[ $keyboard == default || $keyboard == "English (US)" ]]
 }
 
+# The switch of the desktop RDP mode, in the main user's AstroArch repository
+rdp_mode_helper() {
+    local helper=${ASTROARCH_RDP_MODE:-$(main_home)/.astroarch/scripts/astroarch-rdp-mode.sh}
+    [[ -f $helper && $helper != *[[:space:]]* ]] || return 1
+    echo "$helper"
+}
+
 # Value of KEY in [GROUP] of an ini-style FILE
 ini_value() {
     awk -F= -v group="[$2]" -v key="$3" '
@@ -164,6 +171,17 @@ case ${1:-} in
         echo "${line%%$'\t'*}" ;;
     host)
         echo "$(hostname).local" ;;
+    # How the desktop RDP shows the desktop: "shared" (the HDMI screen), "follow" (a
+    # virtual screen sized to the client window) or "none" (not for this user, e.g. the
+    # kiosk user, or an AstroArch without the switch). astroarch-rdp-mode (scripts/ of the
+    # astroarch repository) reads and changes it, as the user; ASTROARCH_RDP_MODE replaces
+    # it (tests). rdp-mode-command prints the command that changes it
+    rdp-mode)
+        helper=$(rdp_mode_helper) || { echo none; exit 0; }
+        bash "$helper" status ;;
+    rdp-mode-command)
+        helper=$(rdp_mode_helper) || exit 1
+        echo "bash $helper" ;;
     # Settings of the setup file of the boot partition applied at the first boot
     # (scripts/astroarch-prefill.sh in the astroarch repository), comma separated:
     # "hostname,wifi,language". The record holds item names only, no values
