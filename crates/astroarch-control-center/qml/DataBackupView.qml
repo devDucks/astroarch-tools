@@ -75,6 +75,11 @@ ColumnLayout {
     function fmt(bytes) {
         return bytes === undefined || bytes === null ? "—" : Qt.locale().formattedDataSize(bytes)
     }
+    // “29 %” of a fraction (a small epsilon: 0.29 * 100 is 28.999…)
+    function percent(fraction) {
+        return qsTr("%1 %").arg(Math.floor(fraction * 100 + 1e-9))
+    }
+    FontMetrics { id: percentMetrics }
     // Under a progress bar: “11.8 GB of 19.0 GB · 48 MB/s · about 3 min left”. The time left
     // waits for 1 minute of copy and 5 % done (since: when the copy started, in seconds): rsync
     // copies the small files first (HIPS tiles), so the first speed gave “4 h” for a 6 min copy
@@ -88,6 +93,7 @@ ColumnLayout {
             const minutes = Math.round((total - done) / rate / 60)
             left = minutes < 1 ? qsTr("less than a minute left")
                  : minutes < 60 ? qsTr("about %1 min left").arg(minutes)
+                 : minutes % 60 === 0 ? qsTr("about %1 h left").arg(minutes / 60)
                  : qsTr("about %1 h %2 min left").arg(Math.floor(minutes / 60)).arg(minutes % 60)
         }
         return [qsTr("%1 of %2").arg(view.fmt(done)).arg(view.fmt(total)), speed, left].filter(t => t).join(" · ")
@@ -366,6 +372,7 @@ ColumnLayout {
         color: "#c9d3db"
         clip: true
         Accessible.role: Accessible.ProgressBar
+        Accessible.description: strip.value >= 0 ? view.percent(strip.value) : ""
         Rectangle {
             height: parent.height
             radius: 5
@@ -373,11 +380,17 @@ ColumnLayout {
             width: strip.value >= 0 ? parent.width * Math.max(0, Math.min(1, strip.value)) : parent.width / 4
             x: strip.value >= 0 ? 0 : strip.slide * (parent.width - width)
         }
-        SequentialAnimation on slide {
+        // While it measures: the block goes to and fro at 15 frames a second, not 60 (the
+        // measure can last minutes and the screen is often sent over VNC or RDP)
+        property real phase: 0
+        Timer {
+            interval: 67
+            repeat: true
             running: strip.value < 0 && strip.visible
-            loops: Animation.Infinite
-            NumberAnimation { from: 0; to: 1; duration: 1200; easing.type: Easing.InOutSine }
-            NumberAnimation { from: 1; to: 0; duration: 1200; easing.type: Easing.InOutSine }
+            onTriggered: {
+                strip.phase = (strip.phase + 0.027) % 2
+                strip.slide = (1 - Math.cos(Math.PI * strip.phase)) / 2
+            }
         }
     }
 
@@ -425,7 +438,10 @@ ColumnLayout {
                     }
                     Label {
                         visible: info.progress >= 0
-                        text: qsTr("%1 %").arg(Math.floor(info.progress * 100))
+                        // as wide as “100 %”, so the bar does not move at 10 %
+                        Layout.minimumWidth: percentMetrics.advanceWidth("100 %")
+                        horizontalAlignment: Text.AlignRight
+                        text: view.percent(info.progress)
                         color: "#1f2d3a"
                     }
                 }
@@ -1377,6 +1393,8 @@ ColumnLayout {
                 }
                 Label {
                     visible: !(system.currentFile === "preparing" || system.currentFile === "")
+                    Layout.minimumWidth: percentMetrics.advanceWidth("100 %")
+                    horizontalAlignment: Text.AlignRight
                     text: qsTr("%1 %").arg(system.progressPercent)
                     color: "#1f2d3a"
                 }
