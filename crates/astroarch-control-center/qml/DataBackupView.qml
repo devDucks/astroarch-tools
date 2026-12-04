@@ -44,6 +44,7 @@ ColumnLayout {
     property var saved: ({})               // DataBackup.config()
     property var dests: []
     property var status: ({})
+    property real sysCopying: 0            // when the system backup started copying, in seconds
     property var timerState: ({})
     property string message: ""
     property bool warning: false
@@ -74,13 +75,16 @@ ColumnLayout {
     function fmt(bytes) {
         return bytes === undefined || bytes === null ? "—" : Qt.locale().formattedDataSize(bytes)
     }
-    // Under a progress bar: “11.8 GB of 19.0 GB · 48 MB/s · about 3 min left”
-    function progressLine(done, total, rate) {
+    // Under a progress bar: “11.8 GB of 19.0 GB · 48 MB/s · about 3 min left”. The time left
+    // waits for 1 minute of copy and 5 % done (since: when the copy started, in seconds): rsync
+    // copies the small files first (HIPS tiles), so the first speed gave “4 h” for a 6 min copy
+    function progressLine(done, total, rate, since) {
         const speed = rate > 0 ? qsTr("%1/s").arg(view.fmt(rate)) : ""
         if (!(total > 0))
             return done > 0 ? [qsTr("%1 copied").arg(view.fmt(done)), speed].filter(t => t).join(" · ") : ""
         let left = ""
-        if (rate > 0 && done < total) {
+        const settled = since > 0 && Date.now() / 1000 - since >= 60 && done >= total * 0.05
+        if (rate > 0 && done < total && settled) {
             const minutes = Math.round((total - done) / rate / 60)
             left = minutes < 1 ? qsTr("less than a minute left")
                  : minutes < 60 ? qsTr("about %1 min left").arg(minutes)
@@ -523,9 +527,11 @@ ColumnLayout {
                 sub: view.status.active
                      ? (view.status.stage !== "data" ? ""
                         : view.status.total === undefined ? qsTr("Comparing with the backup…")
-                        : view.status.total === null ? view.progressLine(view.status.done || 0, 0, view.status.rate || 0)
-                        : view.status.total === 0 ? qsTr("Nothing new to copy")
-                        : view.progressLine(view.status.done || 0, view.status.total, view.status.rate || 0))
+                        : view.status.total === null ? view.progressLine(view.status.done || 0, 0, view.status.rate || 0, 0)
+                        // rsync still goes through every file once (about a minute with HIPS)
+                        : view.status.total === 0 ? qsTr("Nothing new to copy · finishing the check…")
+                        : view.progressLine(view.status.done || 0, view.status.total, view.status.rate || 0,
+                                            view.status.copying || 0))
                      : view.status.lastOk && view.status.state !== "ok"
                        ? qsTr("Last complete one: %1").arg(view.when(view.status.lastOk)) : ""
                 CardButton {
@@ -1125,6 +1131,7 @@ ColumnLayout {
 
     BackupManager {
         id: system
+        onCurrentFileChanged: if (currentFile === "copying") view.sysCopying = Date.now() / 1000
         onConfigLoaded: (keep, excluded) => {
             view.sysKeep = keep
             view.sysExcluded = excluded
@@ -1365,7 +1372,8 @@ ColumnLayout {
             Label {
                 Layout.fillWidth: true
                 visible: text !== ""
-                text: system.currentFile === "copying" ? view.progressLine(system.bytesDone, system.bytesTotal, system.transferRate) : ""
+                text: system.currentFile === "copying"
+                      ? view.progressLine(system.bytesDone, system.bytesTotal, system.transferRate, view.sysCopying) : ""
                 color: "#5d6d7e"
                 font: Kirigami.Theme.smallFont
                 wrapMode: Text.Wrap

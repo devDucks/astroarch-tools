@@ -844,14 +844,17 @@ pub fn run(manual: bool) -> i32 {
         if let Some(t) = total {
             println!("To copy: {t} bytes");
         }
+        // "copying": when the copy started, so the page waits before it estimates the time left
+        let copying = now();
         let mut last = Instant::now();
         let mut report = |p: RsyncProgress| {
             if last.elapsed().as_secs_f64() >= 2.0 {
                 last = Instant::now();
-                write_status("running", json!({ "stage": "data", "started": started, "total": total, "done": p.done, "rate": p.rate }));
+                write_status("running", json!({ "stage": "data", "started": started, "copying": copying,
+                                                "total": total, "done": p.done, "rate": p.rate }));
             }
         };
-        write_status("running", json!({ "stage": "data", "started": started, "total": total, "done": 0 }));
+        write_status("running", json!({ "stage": "data", "started": started, "copying": copying, "total": total, "done": 0 }));
         match rsync(&args, Some(&mut report)) {
             Ok(ok) => complete &= ok,
             Err(e) => return fail("rsync", e),
