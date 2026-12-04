@@ -471,6 +471,9 @@ impl qobject::BackupManager {
                 let qt = qt_thread.clone();
                 let herr = helper_error.clone();
                 std::thread::spawn(move || {
+                    // rsync writes a progress line at the end of every file: at most one update
+                    // of the page per second, not one per file (a system has 100k+ small files)
+                    let mut last_progress: Option<std::time::Instant> = None;
                     read_records(out, |rec| {
                         let rec = rec.trim();
                         if let Some(stage) = rec.strip_prefix("STAGE:") {
@@ -501,6 +504,10 @@ impl qobject::BackupManager {
                             })
                             .ok();
                         } else if let Some(p) = crate::data_profile::parse_rsync_progress(rec) {
+                            if last_progress.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(1)) {
+                                return;
+                            }
+                            last_progress = Some(std::time::Instant::now());
                             let rsync_percent = parse_progress(rec);
                             qt.queue(move |mut qobject| {
                                 let total = *qobject.bytes_total();

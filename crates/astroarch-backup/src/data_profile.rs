@@ -661,16 +661,18 @@ pub struct RsyncProgress {
 /// rsync's own percentage is left out: it counts the files already in the backup too
 pub fn parse_rsync_progress(record: &str) -> Option<RsyncProgress> {
     let mut words = record.split_whitespace();
-    let done = parse_rsync_amount(words.next()?)?;
+    let done = parse_rsync_amount(words.next()?, 1000.0)?;
     if !words.next()?.ends_with('%') {
         return None;
     }
-    let rate = parse_rsync_amount(words.next()?.strip_suffix("/s")?)?;
+    // Without -h rsync writes the speed in kB/s, MB/s, GB/s of 1024
+    let rate = parse_rsync_amount(words.next()?.strip_suffix("/s")?, 1024.0)?;
     Some(RsyncProgress { done: done as u64, rate })
 }
 
-/// “31,457,280B”, “31457280”, “31.5MB”, “1.23kB” (rsync's -h units are powers of 1000)
-fn parse_rsync_amount(word: &str) -> Option<f64> {
+/// “31,457,280B”, “31457280”, “31.5MB”, “1.23kB”: k, M, G… are powers of `base` (1000 for the
+/// amounts of -h, 1024 for the speed)
+fn parse_rsync_amount(word: &str, base: f64) -> Option<f64> {
     let word = word.strip_suffix('B').unwrap_or(word);
     let (number, unit) = match word.char_indices().last()? {
         (i, c) if c.is_ascii_alphabetic() => (&word[..i], c.to_ascii_uppercase()),
@@ -678,11 +680,11 @@ fn parse_rsync_amount(word: &str) -> Option<f64> {
     };
     let factor = match unit {
         ' ' => return number.replace([',', '.'], "").parse::<u64>().ok().map(|n| n as f64),
-        'K' => 1e3,
-        'M' => 1e6,
-        'G' => 1e9,
-        'T' => 1e12,
-        'P' => 1e15,
+        'K' => base,
+        'M' => base.powi(2),
+        'G' => base.powi(3),
+        'T' => base.powi(4),
+        'P' => base.powi(5),
         _ => return None,
     };
     number.replace(',', "").parse::<f64>().ok().map(|n| n * factor)
@@ -957,7 +959,13 @@ mod tests {
         assert_eq!(p.rate, 43_106_326.0);
         let p = parse_rsync_progress("          31.5MB  10%   43.1MB/s    0:00:00 (xfr#1, to-chk=2/12)").unwrap();
         assert_eq!(p.done, 31_500_000);
-        assert!((p.rate - 43_100_000.0).abs() < 1.0);
+        assert!((p.rate - 43.1 * 1_048_576.0).abs() < 1.0);
+        // What rsync 3.4 really prints (no -h): plain bytes, speed in units of 1024
+        let p = parse_rsync_progress("     31,457,280  33%  468.26MB/s    0:00:00 (xfr#1, to-chk=2/4)").unwrap();
+        assert_eq!(p.done, 31_457_280);
+        assert!((p.rate - 468.26 * 1_048_576.0).abs() < 1.0);
+        let p = parse_rsync_progress("         32,768   0%    0.00kB/s    0:00:00").unwrap();
+        assert_eq!((p.done, p.rate), (32_768, 0.0));
         let p = parse_rsync_progress("         32,768B   0%       0B/s    0:00:00").unwrap();
         assert_eq!((p.done, p.rate), (32_768, 0.0));
         assert_eq!(parse_rsync_progress("  1234567  45%  1.20kB/s  0:00:01").unwrap().done, 1_234_567);

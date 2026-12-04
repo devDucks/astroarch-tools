@@ -63,7 +63,8 @@
 #     (the app's progress bar follows rsync up to 99%; it stays at 99% during
 #      boot/snapshot/verifying/pruning/shrinking and jumps to 100% at “finishing”)
 #   WARN:<message>
-#   TOTAL:<bytes>              (backup: what the copy has to write, before STAGE:copying)
+#   TOTAL:<bytes>              (backup: what the main copy has to write, without the boot
+#                              partitions, before STAGE:copying)
 #   RESULT:size:<bytes>        (measure)
 #   RESULT:ok:<snapshot name> (backup)
 #   RESULT:size:<bytes>        (shrink: new image file size)
@@ -450,15 +451,15 @@ mount_image() {
 }
 
 # Bytes to be added to work/ (new or modified files), measured by a
-# dry run of rsync against the image itself
+# dry run of rsync against the image itself: "<all> <root>", root = without the
+# boot partitions (the main copy, the one with a progress bar)
 measure_delta() {
     local out size
     build_rsync_args
     out=$(rsync "${RSYNC_ARGS[@]}" --dry-run --stats / "$MNT/work/" 2>/dev/null || true)
     size=$(printf '%s\n' "$out" | stats_size)
     is_uint "${size:-}" || fail 41 "could not measure what has to be copied"
-    size=$(( size + $(boot_size "$MNT/work") ))
-    printf '%s' "$size"
+    printf '%s %s' "$(( size + $(boot_size "$MNT/work") ))" "$size"
 }
 
 # Estimated free space by btrfs (bytes), including compression and profiles
@@ -469,14 +470,16 @@ btrfs_free() {
 # Only enlarges the image if the remaining portion to be copied does not fit: the size
 # is therefore determined by ACTUAL usage (not by the uncompressed estimate)
 ensure_room() {
-    local delta free want grow cur avail
-    delta=$(measure_delta)
+    local delta root free want grow cur avail
+    read -r delta root < <(measure_delta)
+    is_uint "${delta:-}" || fail 41 "could not measure what has to be copied"
     free=$(btrfs_free)
     is_uint "${free:-}" || fail 41 "cannot read the free space of the backup file"
     want=$(( delta + delta / 5 + 1073741824 ))
     warn "room: to-copy=$delta free-in-image=$free wanted=$want"
-    # What the copy will write: the app's progress bar counts against it
-    printf 'TOTAL:%s\n' "$delta"
+    # What the main copy will write: the app's progress bar counts against it (the boot
+    # partitions are copied after it, without progress)
+    printf 'TOTAL:%s\n' "$root"
     if (( free >= want )); then return 0; fi
 
     grow=$(( want - free ))
