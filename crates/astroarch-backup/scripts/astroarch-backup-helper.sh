@@ -63,6 +63,7 @@
 #     (the app's progress bar follows rsync up to 99%; it stays at 99% during
 #      boot/snapshot/verifying/pruning/shrinking and jumps to 100% at “finishing”)
 #   WARN:<message>
+#   TOTAL:<bytes>              (backup: what the copy has to write, before STAGE:copying)
 #   RESULT:size:<bytes>        (measure)
 #   RESULT:ok:<snapshot name> (backup)
 #   RESULT:size:<bytes>        (shrink: new image file size)
@@ -474,6 +475,8 @@ ensure_room() {
     is_uint "${free:-}" || fail 41 "cannot read the free space of the backup file"
     want=$(( delta + delta / 5 + 1073741824 ))
     warn "room: to-copy=$delta free-in-image=$free wanted=$want"
+    # What the copy will write: the app's progress bar counts against it
+    printf 'TOTAL:%s\n' "$delta"
     if (( free >= want )); then return 0; fi
 
     grow=$(( want - free ))

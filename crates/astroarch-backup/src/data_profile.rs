@@ -20,8 +20,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::process::{Command, Stdio};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 /// The catalog, compiled in: the paths are the same on every AstroArch
 const CATALOG: &str = include_str!("../data/data-profile.toml");
@@ -573,16 +573,115 @@ fn run_text(program: &str, args: &[&str]) -> Option<String> {
 }
 
 /// rsync at low priority. Files that vanish meanwhile (24) are fine, files it cannot read
-/// (23) are reported without stopping the rest
-fn rsync(args: &[String]) -> Result<bool, String> {
-    let mut cmd = Command::new("nice");
-    cmd.args(["-n", "10", "ionice", "-c", "3", "rsync"]).args(args);
+/// (23) are reported without stopping the rest. With `progress`, rsync reports how much it
+/// copied (--info=progress2) and each report goes there
+fn rsync(args: &[String], progress: Option<&mut dyn FnMut(RsyncProgress)>) -> Result<bool, String> {
+    let mut cmd = rsync_command();
+    cmd.args(args);
     println!("rsync {}", args.join(" "));
-    let status = cmd.status().map_err(|e| format!("cannot start rsync: {e}"))?;
+    let status = match progress {
+        None => cmd.status().map_err(|e| format!("cannot start rsync: {e}"))?,
+        Some(report) => {
+            cmd.arg("--info=progress2").stdout(Stdio::piped());
+            let mut child = cmd.spawn().map_err(|e| format!("cannot start rsync: {e}"))?;
+            if let Some(out) = child.stdout.take() {
+                for_each_record(out, |rec| match parse_rsync_progress(rec) {
+                    Some(p) => report(p),
+                    // Anything else rsync says goes to the log, as without progress
+                    None => println!("{}", rec.trim()),
+                });
+            }
+            child.wait().map_err(|e| format!("rsync: {e}"))?
+        }
+    };
     match status.code() {
         Some(0) | Some(24) => Ok(true),
         Some(23) => Ok(false),
         code => Err(format!("rsync failed ({})", code.map(|c| c.to_string()).unwrap_or_else(|| "signal".into()))),
+    }
+}
+
+/// rsync at low priority, numbers without the locale's separators
+fn rsync_command() -> Command {
+    let mut cmd = Command::new("nice");
+    cmd.args(["-n", "10", "ionice", "-c", "3", "rsync"]).env("LC_ALL", "C");
+    cmd
+}
+
+/// Bytes the same rsync would copy, from a dry run (`--stats`: “Total transferred file
+/// size”); None when it cannot tell
+fn rsync_to_copy(args: &[String]) -> Option<u64> {
+    let out = rsync_command().args(["--dry-run", "--stats"]).args(args).stderr(Stdio::null()).output().ok()?;
+    stats_transferred_size(&String::from_utf8_lossy(&out.stdout))
+}
+
+/// “Total transferred file size: 1,234 bytes” of an rsync --stats output
+pub fn stats_transferred_size(stats: &str) -> Option<u64> {
+    let line = stats.lines().find(|l| l.trim_start().starts_with("Total transferred file size:"))?;
+    let digits: String = line.split(':').nth(1)?.chars().take_while(|c| !c.is_alphabetic()).filter(|c| c.is_ascii_digit()).collect();
+    digits.parse().ok()
+}
+
+/// A report of rsync --info=progress2: bytes copied so far, speed in bytes per second
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RsyncProgress {
+    pub done: u64,
+    pub rate: f64,
+}
+
+/// One line of rsync --info=progress2, with or without -h:
+/// “  31,457,280B  10%  43,106,326B/s  0:00:00 (xfr#1, to-chk=8/12)”, “  31.5MB  10%  43.1MB/s ...”.
+/// rsync's own percentage is left out: it counts the files already in the backup too
+pub fn parse_rsync_progress(record: &str) -> Option<RsyncProgress> {
+    let mut words = record.split_whitespace();
+    let done = parse_rsync_amount(words.next()?)?;
+    if !words.next()?.ends_with('%') {
+        return None;
+    }
+    let rate = parse_rsync_amount(words.next()?.strip_suffix("/s")?)?;
+    Some(RsyncProgress { done: done as u64, rate })
+}
+
+/// “31,457,280B”, “31457280”, “31.5MB”, “1.23kB” (rsync's -h units are powers of 1000)
+fn parse_rsync_amount(word: &str) -> Option<f64> {
+    let word = word.strip_suffix('B').unwrap_or(word);
+    let (number, unit) = match word.char_indices().last()? {
+        (i, c) if c.is_ascii_alphabetic() => (&word[..i], c.to_ascii_uppercase()),
+        _ => (word, ' '),
+    };
+    let factor = match unit {
+        ' ' => return number.replace([',', '.'], "").parse::<u64>().ok().map(|n| n as f64),
+        'K' => 1e3,
+        'M' => 1e6,
+        'G' => 1e9,
+        'T' => 1e12,
+        'P' => 1e15,
+        _ => return None,
+    };
+    number.replace(',', "").parse::<f64>().ok().map(|n| n * factor)
+}
+
+/// Splits a stream on \n and \r (rsync redraws its progress line with \r)
+fn for_each_record<R: std::io::Read>(mut reader: R, mut on_record: impl FnMut(&str)) {
+    let mut buf = [0u8; 4096];
+    let mut pending: Vec<u8> = Vec::new();
+    while let Ok(n) = reader.read(&mut buf) {
+        if n == 0 {
+            break;
+        }
+        for &byte in &buf[..n] {
+            if byte == b'\n' || byte == b'\r' {
+                if !pending.is_empty() {
+                    on_record(&String::from_utf8_lossy(&pending));
+                    pending.clear();
+                }
+            } else {
+                pending.push(byte);
+            }
+        }
+    }
+    if !pending.is_empty() {
+        on_record(&String::from_utf8_lossy(&pending));
     }
 }
 
@@ -688,7 +787,7 @@ pub fn run(manual: bool) -> i32 {
             args.extend(excludes.iter().cloned());
             args.extend(sources);
             args.push(format!("{}/current/", settings_dir.display()));
-            match rsync(&args) {
+            match rsync(&args, None) {
                 Ok(ok) => complete &= ok,
                 Err(e) => return fail("rsync", e),
             }
@@ -710,7 +809,7 @@ pub fn run(manual: bool) -> i32 {
             args.extend(excludes.iter().cloned());
             args.extend(sources);
             args.push(format!("{}/", work.display()));
-            match rsync(&args) {
+            match rsync(&args, None) {
                 Ok(ok) => complete &= ok,
                 Err(e) => {
                     let _ = std::fs::remove_dir_all(&work);
@@ -731,14 +830,29 @@ pub fn run(manual: bool) -> i32 {
     }
 
     // Data is only added to: a file deleted on the Pi stays in the backup
-    write_status("running", json!({ "stage": "data", "started": now() }));
+    let started = now();
+    write_status("running", json!({ "stage": "data", "started": started }));
     let sources = existing(&plan.data);
     if !sources.is_empty() {
         let mut args: Vec<String> = vec![copy_mode.into(), temp_dir.clone()];
         args.extend(excludes.iter().cloned());
         args.extend(sources);
         args.push(format!("{}/", data_dir.display()));
-        match rsync(&args) {
+        // What has to be copied, for the page's progress bar: a dry run first (it compares
+        // with the backup; on a share with many files this takes a few minutes)
+        let total = rsync_to_copy(&args);
+        if let Some(t) = total {
+            println!("To copy: {t} bytes");
+        }
+        let mut last = Instant::now();
+        let mut report = |p: RsyncProgress| {
+            if last.elapsed().as_secs_f64() >= 2.0 {
+                last = Instant::now();
+                write_status("running", json!({ "stage": "data", "started": started, "total": total, "done": p.done, "rate": p.rate }));
+            }
+        };
+        write_status("running", json!({ "stage": "data", "started": started, "total": total, "done": 0 }));
+        match rsync(&args, Some(&mut report)) {
             Ok(ok) => complete &= ok,
             Err(e) => return fail("rsync", e),
         }
@@ -799,6 +913,31 @@ pub fn snapshots(settings_dir: &Path) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn rsync_progress_lines() {
+        let p = parse_rsync_progress("     31,457,280B  10% 43,106,326B/s    0:00:00 (xfr#1, to-chk=8/12)").unwrap();
+        assert_eq!(p.done, 31_457_280);
+        assert_eq!(p.rate, 43_106_326.0);
+        let p = parse_rsync_progress("          31.5MB  10%   43.1MB/s    0:00:00 (xfr#1, to-chk=2/12)").unwrap();
+        assert_eq!(p.done, 31_500_000);
+        assert!((p.rate - 43_100_000.0).abs() < 1.0);
+        let p = parse_rsync_progress("         32,768B   0%       0B/s    0:00:00").unwrap();
+        assert_eq!((p.done, p.rate), (32_768, 0.0));
+        assert_eq!(parse_rsync_progress("  1234567  45%  1.20kB/s  0:00:01").unwrap().done, 1_234_567);
+        for other in ["sending incremental file list", "rsync: [sender] link_stat failed", "", "To copy: 12 bytes"] {
+            assert_eq!(parse_rsync_progress(other), None, "{other}");
+        }
+    }
+
+    #[test]
+    fn rsync_stats_size() {
+        let stats = "Number of files: 12 (reg: 10, dir: 2)\nTotal file size: 314,572,800 bytes\nTotal transferred file size: 125,829,120 bytes\nLiteral data: 0 bytes\n";
+        assert_eq!(stats_transferred_size(stats), Some(125_829_120));
+        assert_eq!(stats_transferred_size("Total transferred file size: 0 bytes"), Some(0));
+        assert_eq!(stats_transferred_size("nothing"), None);
+    }
+
     use super::*;
 
     fn homes(kiosk: bool) -> Homes {

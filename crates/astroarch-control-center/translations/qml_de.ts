@@ -19,199 +19,229 @@
         <translation>Wann</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="123"/>
-        <location filename="../qml/DataBackupView.qml" line="1042"/>
-        <location filename="../qml/DataBackupView.qml" line="1219"/>
+        <location filename="../qml/DataBackupView.qml" line="79"/>
+        <source>%1/s</source>
+        <translation>%1/s</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="81"/>
+        <source>%1 copied</source>
+        <translation>%1 kopiert</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="85"/>
+        <source>less than a minute left</source>
+        <translation>weniger als eine Minute übrig</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="86"/>
+        <source>about %1 min left</source>
+        <translation>noch etwa %1 Min.</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="87"/>
+        <source>about %1 h %2 min left</source>
+        <translation>noch etwa %1 Std. %2 Min.</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="89"/>
+        <source>%1 of %2</source>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="137"/>
+        <location filename="../qml/DataBackupView.qml" line="1110"/>
+        <location filename="../qml/DataBackupView.qml" line="1287"/>
         <source>This disk</source>
         <translation>Dieser Datenträger</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="124"/>
-        <location filename="../qml/DataBackupView.qml" line="1044"/>
-        <location filename="../qml/DataBackupView.qml" line="1219"/>
+        <location filename="../qml/DataBackupView.qml" line="138"/>
+        <location filename="../qml/DataBackupView.qml" line="1112"/>
+        <location filename="../qml/DataBackupView.qml" line="1287"/>
         <source>USB drive %1</source>
         <translation>USB-Laufwerk %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="125"/>
+        <location filename="../qml/DataBackupView.qml" line="139"/>
         <source>Network folder %1</source>
         <translation>Netzwerkordner %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="126"/>
+        <location filename="../qml/DataBackupView.qml" line="140"/>
         <source>Your computer, with Syncthing</source>
         <translation>Ihr Computer, mit Syncthing</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="132"/>
+        <location filename="../qml/DataBackupView.qml" line="146"/>
         <source>Ready now. It protects from mistakes, not from a broken SD card or disk.</source>
         <translation>Sofort bereit. Schützt vor Fehlern, nicht vor einer defekten SD-Karte oder Festplatte.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="134"/>
+        <location filename="../qml/DataBackupView.qml" line="148"/>
         <source>Kept on this disk and sent to your computer, which keeps the old versions.</source>
         <translation>Auf diesem Datenträger gehalten und an Ihren Computer gesendet, der die alten Versionen aufbewahrt.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="139"/>
+        <location filename="../qml/DataBackupView.qml" line="153"/>
         <source>%1 free</source>
         <translation>%1 frei</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="140"/>
-        <location filename="../qml/DataBackupView.qml" line="1035"/>
+        <location filename="../qml/DataBackupView.qml" line="154"/>
+        <location filename="../qml/DataBackupView.qml" line="1103"/>
         <source>Not enough space: %1 free</source>
         <translation>Nicht genug Platz: %1 frei</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="141"/>
+        <location filename="../qml/DataBackupView.qml" line="155"/>
         <source>Not mounted</source>
         <translation>Nicht eingehängt</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="142"/>
-        <location filename="../qml/DataBackupView.qml" line="1034"/>
+        <location filename="../qml/DataBackupView.qml" line="156"/>
+        <location filename="../qml/DataBackupView.qml" line="1102"/>
         <source>FAT32: cannot be used</source>
         <translation>FAT32: nicht verwendbar</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="143"/>
+        <location filename="../qml/DataBackupView.qml" line="157"/>
         <source>exFAT or NTFS keeps no history: cannot be used</source>
         <translation>exFAT oder NTFS behält keinen Verlauf: nicht verwendbar</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="144"/>
+        <location filename="../qml/DataBackupView.qml" line="158"/>
         <source>Your user cannot write here</source>
         <translation>Ihr Benutzer kann hier nicht schreiben</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="145"/>
+        <location filename="../qml/DataBackupView.qml" line="159"/>
         <source>Connected, mounted when used</source>
         <translation>Verbunden, wird bei Bedarf eingehängt</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="181"/>
+        <location filename="../qml/DataBackupView.qml" line="195"/>
         <source>Saving…</source>
         <translation>Wird gespeichert…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="191"/>
+        <location filename="../qml/DataBackupView.qml" line="205"/>
         <source>Backing up now. You can close the window: it goes on.</source>
         <translation>Sicherung läuft. Sie können das Fenster schließen: sie läuft weiter.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="193"/>
+        <location filename="../qml/DataBackupView.qml" line="207"/>
         <source>A backup is already running.</source>
         <translation>Eine Sicherung läuft bereits.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="195"/>
+        <location filename="../qml/DataBackupView.qml" line="209"/>
         <source>The backup tool (astroarch-backup) is not installed.</source>
         <translation>Das Sicherungswerkzeug (astroarch-backup) ist nicht installiert.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="202"/>
+        <location filename="../qml/DataBackupView.qml" line="216"/>
         <source>%1 is not a folder on this system.</source>
         <translation>%1 ist kein Ordner auf diesem System.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="203"/>
+        <location filename="../qml/DataBackupView.qml" line="217"/>
         <source>%1 is too wide: choose a folder inside it.</source>
         <translation>%1 ist zu umfassend: wählen Sie einen Ordner darin.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="204"/>
+        <location filename="../qml/DataBackupView.qml" line="218"/>
         <source>%1 holds the backups themselves.</source>
         <translation>%1 enthält die Sicherungen selbst.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="216"/>
+        <location filename="../qml/DataBackupView.qml" line="230"/>
         <source>Backing up now: images and data…</source>
         <translation>Sicherung läuft: Bilder und Daten…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="216"/>
+        <location filename="../qml/DataBackupView.qml" line="230"/>
         <source>Backing up now: settings…</source>
         <translation>Sicherung läuft: Einstellungen…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="218"/>
+        <location filename="../qml/DataBackupView.qml" line="232"/>
         <source>Done · %1</source>
         <translation>Erledigt · %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="219"/>
+        <location filename="../qml/DataBackupView.qml" line="233"/>
         <source>Done · %1 · some files could not be read</source>
         <translation>Erledigt · %1 · einige Dateien konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="221"/>
+        <location filename="../qml/DataBackupView.qml" line="235"/>
         <source>Failed · %1: the destination is not there. Is the drive plugged in, is the NAS on?</source>
         <translation>Fehlgeschlagen · %1: das Ziel fehlt. Ist das Laufwerk angeschlossen, das NAS eingeschaltet?</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="222"/>
+        <location filename="../qml/DataBackupView.qml" line="236"/>
         <source>Failed · %1: %2</source>
         <translation>Fehlgeschlagen · %1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="223"/>
+        <location filename="../qml/DataBackupView.qml" line="237"/>
         <source>Skipped · %1: a session was in progress</source>
         <translation>Übersprungen · %1: eine Sitzung lief</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="224"/>
+        <location filename="../qml/DataBackupView.qml" line="238"/>
         <source>Stopped before the end · %1</source>
         <translation>Vor dem Ende angehalten · %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="226"/>
+        <location filename="../qml/DataBackupView.qml" line="240"/>
         <source>No backup yet</source>
         <translation>Noch keine Sicherung</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="238"/>
-        <location filename="../qml/DataBackupView.qml" line="1090"/>
+        <location filename="../qml/DataBackupView.qml" line="252"/>
+        <location filename="../qml/DataBackupView.qml" line="1158"/>
         <source>Could not mount the drive: %1</source>
         <translation>Das Laufwerk konnte nicht eingehängt werden: %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="261"/>
+        <location filename="../qml/DataBackupView.qml" line="275"/>
         <source>Authentication cancelled or refused.</source>
         <translation>Authentifizierung abgebrochen oder abgelehnt.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="254"/>
+        <location filename="../qml/DataBackupView.qml" line="268"/>
         <source>Network folder connected. It is mounted when a backup needs it, and the Pi starts without it.</source>
         <translation>Netzwerkordner verbunden. Er wird eingehängt, wenn eine Sicherung ihn braucht, und der Pi startet auch ohne ihn.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="256"/>
+        <location filename="../qml/DataBackupView.qml" line="270"/>
         <source>Network folder removed.</source>
         <translation>Netzwerkordner entfernt.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="262"/>
+        <location filename="../qml/DataBackupView.qml" line="276"/>
         <source>Could not turn on the backup: %1</source>
         <translation>Die Sicherung konnte nicht eingeschaltet werden: %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="268"/>
+        <location filename="../qml/DataBackupView.qml" line="282"/>
         <source>The data backup is set up.</source>
         <translation>Die Datensicherung ist eingerichtet.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="385"/>
+        <location filename="../qml/DataBackupView.qml" line="442"/>
         <source>Data and settings</source>
         <translation>Daten und Einstellungen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="385"/>
+        <location filename="../qml/DataBackupView.qml" line="442"/>
         <source>KStars, PHD2, INDI, kiosk and your images · every 2 hours</source>
         <translation>KStars, PHD2, INDI, Kiosk und Ihre Bilder · alle 2 Stunden</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="386"/>
+        <location filename="../qml/DataBackupView.qml" line="443"/>
         <source>System</source>
         <translation>System</translation>
     </message>
@@ -220,109 +250,119 @@
         <translation type="vanished">Das ganze System, um ein Update rückgängig zu machen · auf Wunsch und vor Updates</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="444"/>
+        <location filename="../qml/DataBackupView.qml" line="501"/>
         <source>Not set up yet. Choose what to keep and where: it takes a minute, and the first backup starts right away.</source>
         <translation>Noch nicht eingerichtet. Wählen Sie, was und wohin gesichert wird: Es dauert eine Minute, und die erste Sicherung startet sofort.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="451"/>
+        <location filename="../qml/DataBackupView.qml" line="508"/>
         <source>Set up the data backup…</source>
         <translation>Datensicherung einrichten…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="458"/>
+        <location filename="../qml/DataBackupView.qml" line="515"/>
         <source>Last backup</source>
         <translation>Letzte Sicherung</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="462"/>
+        <location filename="../qml/DataBackupView.qml" line="525"/>
+        <source>Comparing with the backup…</source>
+        <translation>Vergleich mit der Sicherung…</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="527"/>
+        <source>Nothing new to copy</source>
+        <translation>Nichts Neues zu kopieren</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="530"/>
         <source>Last complete one: %1</source>
         <translation>Letzte vollständige: %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="465"/>
+        <location filename="../qml/DataBackupView.qml" line="533"/>
         <source>Backing up…</source>
         <translation>Sicherung läuft…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="465"/>
+        <location filename="../qml/DataBackupView.qml" line="533"/>
         <source>Back up now</source>
         <translation>Jetzt sichern</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="471"/>
+        <location filename="../qml/DataBackupView.qml" line="539"/>
         <source>Schedule</source>
         <translation>Zeitplan</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="472"/>
+        <location filename="../qml/DataBackupView.qml" line="540"/>
         <source>Not available: the timer is not installed</source>
         <translation>Nicht verfügbar: der Timer ist nicht installiert</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="474"/>
+        <location filename="../qml/DataBackupView.qml" line="542"/>
         <source>Every 2 hours · next at %1</source>
         <translation>Alle 2 Stunden · nächste um %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="475"/>
+        <location filename="../qml/DataBackupView.qml" line="543"/>
         <source>Every 2 hours</source>
         <translation>Alle 2 Stunden</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="476"/>
+        <location filename="../qml/DataBackupView.qml" line="544"/>
         <source>Off: only when you press “Back up now”</source>
         <translation>Aus: nur wenn Sie „Jetzt sichern“ drücken</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="477"/>
+        <location filename="../qml/DataBackupView.qml" line="545"/>
         <source>Skipped while KStars and INDI run a session, so imaging is never slowed down</source>
         <translation>Übersprungen, während KStars und INDI eine Sitzung ausführen, damit die Aufnahme nie gebremst wird</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="480"/>
+        <location filename="../qml/DataBackupView.qml" line="548"/>
         <source>Turn off</source>
         <translation>Ausschalten</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="480"/>
+        <location filename="../qml/DataBackupView.qml" line="548"/>
         <source>Turn on</source>
         <translation>Einschalten</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="483"/>
+        <location filename="../qml/DataBackupView.qml" line="551"/>
         <source>Could not change the schedule: %1</source>
         <translation>Der Zeitplan konnte nicht geändert werden: %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="491"/>
-        <location filename="../qml/DataBackupView.qml" line="903"/>
-        <location filename="../qml/DataBackupView.qml" line="1111"/>
+        <location filename="../qml/DataBackupView.qml" line="559"/>
+        <location filename="../qml/DataBackupView.qml" line="971"/>
+        <location filename="../qml/DataBackupView.qml" line="1179"/>
         <source>Where</source>
         <translation>Wo</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="495"/>
-        <location filename="../qml/DataBackupView.qml" line="506"/>
-        <location filename="../qml/DataBackupView.qml" line="1115"/>
-        <location filename="../qml/DataBackupView.qml" line="1147"/>
+        <location filename="../qml/DataBackupView.qml" line="563"/>
+        <location filename="../qml/DataBackupView.qml" line="574"/>
+        <location filename="../qml/DataBackupView.qml" line="1183"/>
+        <location filename="../qml/DataBackupView.qml" line="1215"/>
         <source>Change…</source>
         <translation>Ändern…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="496"/>
+        <location filename="../qml/DataBackupView.qml" line="564"/>
         <source>Change where the backups go</source>
         <translation>Ändern, wohin die Sicherungen gehen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="502"/>
-        <location filename="../qml/DataBackupView.qml" line="898"/>
+        <location filename="../qml/DataBackupView.qml" line="570"/>
+        <location filename="../qml/DataBackupView.qml" line="966"/>
         <source>What</source>
         <translation>Was</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="503"/>
-        <location filename="../qml/DataBackupView.qml" line="899"/>
+        <location filename="../qml/DataBackupView.qml" line="571"/>
+        <location filename="../qml/DataBackupView.qml" line="967"/>
         <source>%n item(s) · %1</source>
         <translation>
             <numerusform>%n Element · %1</numerusform>
@@ -330,7 +370,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="504"/>
+        <location filename="../qml/DataBackupView.qml" line="572"/>
         <source>Settings keep their last %n version(s); images are only added to</source>
         <translation>
             <numerusform>Einstellungen behalten ihre letzte Version; Bilder werden nur ergänzt</numerusform>
@@ -338,122 +378,122 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="507"/>
+        <location filename="../qml/DataBackupView.qml" line="575"/>
         <source>Change what is backed up</source>
         <translation>Ändern, was gesichert wird</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="537"/>
+        <location filename="../qml/DataBackupView.qml" line="605"/>
         <source>The important settings of your astronomy apps are already selected. Only the first backup copies everything: the next ones copy what changed.</source>
         <translation>Die wichtigen Einstellungen Ihrer Astronomie-Apps sind bereits ausgewählt. Nur die erste Sicherung kopiert alles: die nächsten kopieren, was sich geändert hat.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="542"/>
+        <location filename="../qml/DataBackupView.qml" line="610"/>
         <source>Selected: %1</source>
         <translation>Ausgewählt: %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="563"/>
+        <location filename="../qml/DataBackupView.qml" line="631"/>
         <source>Other folders</source>
         <translation>Weitere Ordner</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="588"/>
-        <location filename="../qml/DataBackupView.qml" line="740"/>
+        <location filename="../qml/DataBackupView.qml" line="656"/>
+        <location filename="../qml/DataBackupView.qml" line="808"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="589"/>
+        <location filename="../qml/DataBackupView.qml" line="657"/>
         <source>Remove %1</source>
         <translation>%1 entfernen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="605"/>
+        <location filename="../qml/DataBackupView.qml" line="673"/>
         <source>A folder to add, e.g. %1</source>
         <translation>Ein Ordner zum Hinzufügen, z. B. %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="609"/>
+        <location filename="../qml/DataBackupView.qml" line="677"/>
         <source>Folder to add</source>
         <translation>Hinzuzufügender Ordner</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="619"/>
+        <location filename="../qml/DataBackupView.qml" line="687"/>
         <source>Add</source>
         <translation>Hinzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="621"/>
+        <location filename="../qml/DataBackupView.qml" line="689"/>
         <source>Add this folder</source>
         <translation>Diesen Ordner hinzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="639"/>
+        <location filename="../qml/DataBackupView.qml" line="707"/>
         <source>Add %1</source>
         <translation>%1 hinzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="655"/>
+        <location filename="../qml/DataBackupView.qml" line="723"/>
         <source>About %1 to copy the first time. The list follows the drives you plug in.</source>
         <translation>Beim ersten Mal etwa %1 zu kopieren. Die Liste folgt den Laufwerken, die Sie anschließen.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="716"/>
+        <location filename="../qml/DataBackupView.qml" line="784"/>
         <source>a backup is already there</source>
         <translation>dort liegt bereits eine Sicherung</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="733"/>
-        <location filename="../qml/DataBackupView.qml" line="1242"/>
+        <location filename="../qml/DataBackupView.qml" line="801"/>
+        <location filename="../qml/DataBackupView.qml" line="1310"/>
         <source>Mount</source>
         <translation>Einhängen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="734"/>
+        <location filename="../qml/DataBackupView.qml" line="802"/>
         <source>Mount %1</source>
         <translation>%1 einhängen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="749"/>
-        <location filename="../qml/DataBackupView.qml" line="1250"/>
+        <location filename="../qml/DataBackupView.qml" line="817"/>
+        <location filename="../qml/DataBackupView.qml" line="1318"/>
         <source>Chosen</source>
         <translation>Gewählt</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="749"/>
-        <location filename="../qml/DataBackupView.qml" line="1250"/>
+        <location filename="../qml/DataBackupView.qml" line="817"/>
+        <location filename="../qml/DataBackupView.qml" line="1318"/>
         <source>Choose</source>
         <translation>Wählen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="799"/>
-        <location filename="../qml/DataBackupView.qml" line="806"/>
+        <location filename="../qml/DataBackupView.qml" line="867"/>
+        <location filename="../qml/DataBackupView.qml" line="874"/>
         <source>Back up every 2 hours</source>
         <translation>Alle 2 Stunden sichern</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="816"/>
+        <location filename="../qml/DataBackupView.qml" line="884"/>
         <source>Skipped while KStars and INDI run a session, so imaging is never slowed down. Unticked: only when you press “Back up now”.</source>
         <translation>Übersprungen, während KStars und INDI eine Sitzung ausführen, damit die Aufnahme nie gebremst wird. Ohne Haken: nur wenn Sie „Jetzt sichern“ drücken.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="835"/>
+        <location filename="../qml/DataBackupView.qml" line="903"/>
         <source>Versions of the settings to keep</source>
         <translation>Aufzubewahrende Versionen der Einstellungen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="842"/>
+        <location filename="../qml/DataBackupView.qml" line="910"/>
         <source>One per backup; a version costs only what changed. Images are only added to: a file deleted here stays in the backup.</source>
         <translation>Eine pro Sicherung; eine Version kostet nur, was sich geändert hat. Bilder werden nur ergänzt: eine hier gelöschte Datei bleibt in der Sicherung.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="853"/>
+        <location filename="../qml/DataBackupView.qml" line="921"/>
         <source>Fewer versions</source>
         <translation>Weniger Versionen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="862"/>
+        <location filename="../qml/DataBackupView.qml" line="930"/>
         <source>%n version(s)</source>
         <translation>
             <numerusform>%n Version</numerusform>
@@ -461,175 +501,181 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="867"/>
+        <location filename="../qml/DataBackupView.qml" line="935"/>
         <source>More versions</source>
         <translation>Mehr Versionen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="880"/>
-        <location filename="../qml/DataBackupView.qml" line="885"/>
+        <location filename="../qml/DataBackupView.qml" line="948"/>
+        <location filename="../qml/DataBackupView.qml" line="953"/>
         <source>Make the first backup now</source>
         <translation>Erste Sicherung jetzt machen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="911"/>
+        <location filename="../qml/DataBackupView.qml" line="979"/>
         <source>The backup folder is created once with administrator rights: your password may be asked.</source>
         <translation>Der Sicherungsordner wird einmal mit Administratorrechten angelegt: Ihr Passwort kann abgefragt werden.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="934"/>
+        <location filename="../qml/DataBackupView.qml" line="1002"/>
         <source>Back</source>
         <translation>Zurück</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="942"/>
-        <location filename="../qml/DataBackupView.qml" line="1265"/>
-        <location filename="../qml/DataBackupView.qml" line="1312"/>
+        <location filename="../qml/DataBackupView.qml" line="1010"/>
+        <location filename="../qml/DataBackupView.qml" line="1333"/>
+        <location filename="../qml/DataBackupView.qml" line="1388"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1159"/>
+        <location filename="../qml/DataBackupView.qml" line="1227"/>
         <source>The update makes no backup</source>
         <translation>Das Update erstellt keine Sicherung</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1160"/>
+        <location filename="../qml/DataBackupView.qml" line="1228"/>
         <source>To have a way back, back up here first, or run backup-astroarch in a terminal</source>
         <translation>Um zurückkehren zu können, sichern Sie zuerst hier oder führen Sie backup-astroarch in einem Terminal aus</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="741"/>
+        <location filename="../qml/DataBackupView.qml" line="809"/>
         <source>Remove the network folder %1</source>
         <translation>Netzwerkordner %1 entfernen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="386"/>
+        <location filename="../qml/DataBackupView.qml" line="413"/>
+        <location filename="../qml/DataBackupView.qml" line="1361"/>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <location filename="../qml/DataBackupView.qml" line="443"/>
         <source>The whole system, to undo an update · when you ask</source>
         <translation>Das ganze System, um ein Update rückgängig zu machen · auf Wunsch</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="761"/>
+        <location filename="../qml/DataBackupView.qml" line="829"/>
         <source>Connect a network folder…</source>
         <translation>Netzwerkordner verbinden…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="778"/>
+        <location filename="../qml/DataBackupView.qml" line="846"/>
         <source>To send the backup to your computer, install Syncthing in “More software”.</source>
         <translation>Um die Sicherung an Ihren Computer zu senden, installieren Sie Syncthing unter „Weitere Software“.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="954"/>
+        <location filename="../qml/DataBackupView.qml" line="1022"/>
         <source>Next</source>
         <translation>Weiter</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="955"/>
+        <location filename="../qml/DataBackupView.qml" line="1023"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="955"/>
+        <location filename="../qml/DataBackupView.qml" line="1023"/>
         <source>Turn on the backup</source>
         <translation>Sicherung einschalten</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1008"/>
+        <location filename="../qml/DataBackupView.qml" line="1076"/>
         <source>Left out, except %1: AstroArch always keeps it.</source>
         <translation>Ausgelassen, außer %1: AstroArch behält es immer.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1036"/>
+        <location filename="../qml/DataBackupView.qml" line="1104"/>
         <source>Read-only</source>
         <translation>Schreibgeschützt</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1037"/>
+        <location filename="../qml/DataBackupView.qml" line="1105"/>
         <source>This format cannot be used</source>
         <translation>Dieses Format kann nicht verwendet werden</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1047"/>
+        <location filename="../qml/DataBackupView.qml" line="1115"/>
         <source>Preparing the backup file…</source>
         <translation>Sicherungsdatei wird vorbereitet…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1047"/>
+        <location filename="../qml/DataBackupView.qml" line="1115"/>
         <source>Copying files…</source>
         <translation>Dateien werden kopiert…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1048"/>
+        <location filename="../qml/DataBackupView.qml" line="1116"/>
         <source>Copying the boot partition…</source>
         <translation>Boot-Partition wird kopiert…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1048"/>
+        <location filename="../qml/DataBackupView.qml" line="1116"/>
         <source>Creating the snapshot…</source>
         <translation>Snapshot wird erstellt…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1049"/>
+        <location filename="../qml/DataBackupView.qml" line="1117"/>
         <source>Verifying the backup…</source>
         <translation>Sicherung wird geprüft…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1049"/>
+        <location filename="../qml/DataBackupView.qml" line="1117"/>
         <source>Removing old backups…</source>
         <translation>Alte Sicherungen werden entfernt…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1050"/>
+        <location filename="../qml/DataBackupView.qml" line="1118"/>
         <source>Shrinking the backup file…</source>
         <translation>Sicherungsdatei wird verkleinert…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1050"/>
+        <location filename="../qml/DataBackupView.qml" line="1118"/>
         <source>Finishing…</source>
         <translation>Wird abgeschlossen…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1054"/>
+        <location filename="../qml/DataBackupView.qml" line="1122"/>
         <source>Measuring what to back up… Your password is asked.</source>
         <translation>Messen, was gesichert wird… Ihr Passwort wird abgefragt.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1069"/>
+        <location filename="../qml/DataBackupView.qml" line="1137"/>
         <source>Could not measure the data: %1</source>
         <translation>Die Daten konnten nicht gemessen werden: %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1076"/>
+        <location filename="../qml/DataBackupView.qml" line="1144"/>
         <source>Not enough space at %1 (%2 needed): choose another place.</source>
         <translation>Nicht genug Platz auf %1 (%2 nötig): wählen Sie einen anderen Ort.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1086"/>
+        <location filename="../qml/DataBackupView.qml" line="1154"/>
         <source>System backup complete.</source>
         <translation>Systemsicherung abgeschlossen.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1086"/>
+        <location filename="../qml/DataBackupView.qml" line="1154"/>
         <source>The system backup failed: %1</source>
         <translation>Die Systemsicherung ist fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1100"/>
+        <location filename="../qml/DataBackupView.qml" line="1168"/>
         <source>System backup cancelled. The previous backups are untouched.</source>
         <translation>Systemsicherung abgebrochen. Die vorherigen Sicherungen bleiben unberührt.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1117"/>
+        <location filename="../qml/DataBackupView.qml" line="1185"/>
         <source>Change where the system backups go</source>
         <translation>Ändern, wohin die Systemsicherungen gehen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1126"/>
+        <location filename="../qml/DataBackupView.qml" line="1194"/>
         <source>Keep</source>
         <translation>Behalten</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="1127"/>
+        <location filename="../qml/DataBackupView.qml" line="1195"/>
         <source>The last %n backup(s)</source>
         <translation>
             <numerusform>Die letzte Sicherung</numerusform>
@@ -637,27 +683,27 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1131"/>
+        <location filename="../qml/DataBackupView.qml" line="1199"/>
         <source>Keep fewer system backups</source>
         <translation>Weniger Systemsicherungen behalten</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1137"/>
+        <location filename="../qml/DataBackupView.qml" line="1205"/>
         <source>Keep more system backups</source>
         <translation>Mehr Systemsicherungen behalten</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1143"/>
+        <location filename="../qml/DataBackupView.qml" line="1211"/>
         <source>Left out</source>
         <translation>Ausgelassen</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1144"/>
+        <location filename="../qml/DataBackupView.qml" line="1212"/>
         <source>Nothing: the whole system and your home</source>
         <translation>Nichts: das ganze System und Ihr persönlicher Ordner</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="1145"/>
+        <location filename="../qml/DataBackupView.qml" line="1213"/>
         <source>%n folder(s)</source>
         <translation>
             <numerusform>%n Ordner</numerusform>
@@ -665,12 +711,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1149"/>
+        <location filename="../qml/DataBackupView.qml" line="1217"/>
         <source>Change the folders left out of the system backup</source>
         <translation>Die von der Systemsicherung ausgelassenen Ordner ändern</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1158"/>
+        <location filename="../qml/DataBackupView.qml" line="1226"/>
         <source>Before updating</source>
         <translation>Vor einem Update</translation>
     </message>
@@ -683,37 +729,37 @@
         <translation type="vanished">Standardmäßig angehakt, kann übersprungen werden</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1172"/>
+        <location filename="../qml/DataBackupView.qml" line="1240"/>
         <source>Untick what the system backup can leave out, such as images already kept elsewhere. Locked folders are needed by AstroArch.</source>
         <translation>Entfernen Sie den Haken bei allem, was die Systemsicherung auslassen kann, etwa Bilder, die schon anderswo liegen. Gesperrte Ordner braucht AstroArch.</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1188"/>
+        <location filename="../qml/DataBackupView.qml" line="1256"/>
         <source>Done</source>
         <translation>Fertig</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1191"/>
+        <location filename="../qml/DataBackupView.qml" line="1259"/>
         <source>Could not save the folders: %1</source>
         <translation>Die Ordner konnten nicht gespeichert werden: %1</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1289"/>
+        <location filename="../qml/DataBackupView.qml" line="1357"/>
         <source>System backup progress</source>
         <translation>Fortschritt der Systemsicherung</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1306"/>
+        <location filename="../qml/DataBackupView.qml" line="1382"/>
         <source>Restore from a system backup…</source>
         <translation>Aus einer Systemsicherung wiederherstellen…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1317"/>
+        <location filename="../qml/DataBackupView.qml" line="1393"/>
         <source>Measuring…</source>
         <translation>Wird gemessen…</translation>
     </message>
     <message>
-        <location filename="../qml/DataBackupView.qml" line="1317"/>
+        <location filename="../qml/DataBackupView.qml" line="1393"/>
         <source>Back up the system now</source>
         <translation>System jetzt sichern</translation>
     </message>

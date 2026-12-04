@@ -74,6 +74,20 @@ ColumnLayout {
     function fmt(bytes) {
         return bytes === undefined || bytes === null ? "—" : Qt.locale().formattedDataSize(bytes)
     }
+    // Under a progress bar: “11.8 GB of 19.0 GB · 48 MB/s · about 3 min left”
+    function progressLine(done, total, rate) {
+        const speed = rate > 0 ? qsTr("%1/s").arg(view.fmt(rate)) : ""
+        if (!(total > 0))
+            return done > 0 ? [qsTr("%1 copied").arg(view.fmt(done)), speed].filter(t => t).join(" · ") : ""
+        let left = ""
+        if (rate > 0 && done < total) {
+            const minutes = Math.round((total - done) / rate / 60)
+            left = minutes < 1 ? qsTr("less than a minute left")
+                 : minutes < 60 ? qsTr("about %1 min left").arg(minutes)
+                 : qsTr("about %1 h %2 min left").arg(Math.floor(minutes / 60)).arg(minutes % 60)
+        }
+        return [qsTr("%1 of %2").arg(view.fmt(done)).arg(view.fmt(total)), speed, left].filter(t => t).join(" · ")
+    }
     function when(seconds) {
         return Qt.locale().toString(new Date(seconds * 1000), Locale.ShortFormat)
     }
@@ -326,11 +340,39 @@ ColumnLayout {
     }
 
     // One value row: label, value and a smaller line, buttons on the right
+    // A progress bar: value 0 to 1, or -1 while the total is not known yet (a block slides)
+    component ProgressStrip: Rectangle {
+        id: strip
+        property real value: -1
+        property real slide: 0
+        Layout.fillWidth: true
+        implicitHeight: 10
+        radius: 5
+        color: "#c9d3db"
+        clip: true
+        Accessible.role: Accessible.ProgressBar
+        Rectangle {
+            height: parent.height
+            radius: 5
+            color: "#1d6fa5"
+            width: strip.value >= 0 ? parent.width * Math.max(0, Math.min(1, strip.value)) : parent.width / 4
+            x: strip.value >= 0 ? 0 : strip.slide * (parent.width - width)
+        }
+        SequentialAnimation on slide {
+            running: strip.value < 0 && strip.visible
+            loops: Animation.Infinite
+            NumberAnimation { from: 0; to: 1; duration: 1200; easing.type: Easing.InOutSine }
+            NumberAnimation { from: 1; to: 0; duration: 1200; easing.type: Easing.InOutSine }
+        }
+    }
+
     component InfoRow: ColumnLayout {
         id: info
         property string label
         property string value
         property string sub
+        // -2: no bar; -1: a bar still measuring; 0 to 1: how far
+        property real progress: -2
         property color valueColor: "#1f2d3a"
         default property alias buttons: actions.data
         Layout.fillWidth: true
@@ -356,6 +398,21 @@ ColumnLayout {
                     text: info.value
                     color: info.valueColor
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 4
+                    visible: info.progress > -2
+                    spacing: 8
+                    ProgressStrip {
+                        value: info.progress
+                        Accessible.name: info.label
+                    }
+                    Label {
+                        visible: info.progress >= 0
+                        text: qsTr("%1 %").arg(Math.floor(info.progress * 100))
+                        color: "#1f2d3a"
+                    }
                 }
                 Label {
                     Layout.fillWidth: true
@@ -458,8 +515,19 @@ ColumnLayout {
                 label: qsTr("Last backup")
                 value: view.statusText()
                 valueColor: view.status.state === "failed" && !view.status.active ? "#8a1c16" : "#1f2d3a"
-                sub: view.status.lastOk && view.status.state !== "ok" && !view.status.active
-                     ? qsTr("Last complete one: %1").arg(view.when(view.status.lastOk)) : ""
+                // While it runs: settings (quick, no total), then the images: a dry run measures
+                // what has to be copied, then the copy against it
+                progress: !view.status.active ? -2
+                          : view.status.stage === "data" && view.status.total > 0
+                            ? Math.min(0.99, (view.status.done || 0) / view.status.total) : -1
+                sub: view.status.active
+                     ? (view.status.stage !== "data" ? ""
+                        : view.status.total === undefined ? qsTr("Comparing with the backup…")
+                        : view.status.total === null ? view.progressLine(view.status.done || 0, 0, view.status.rate || 0)
+                        : view.status.total === 0 ? qsTr("Nothing new to copy")
+                        : view.progressLine(view.status.done || 0, view.status.total, view.status.rate || 0))
+                     : view.status.lastOk && view.status.state !== "ok"
+                       ? qsTr("Last complete one: %1").arg(view.when(view.status.lastOk)) : ""
                 CardButton {
                     enabled: !view.status.active
                     text: view.status.active ? qsTr("Backing up…") : qsTr("Back up now")
@@ -1280,19 +1348,27 @@ ColumnLayout {
                 text: view.sysStage(system.currentFile)
                 color: "#1f2d3a"
             }
-            Rectangle {
+            RowLayout {
                 Layout.fillWidth: true
-                implicitHeight: 10
-                radius: 5
-                color: "#c9d3db"
-                Accessible.role: Accessible.ProgressBar
-                Accessible.name: qsTr("System backup progress")
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(100, system.progressPercent)) / 100
-                    height: parent.height
-                    radius: 5
-                    color: "#1d6fa5"
+                spacing: 8
+                // Measuring what has to be copied (preparing): the total is not known yet
+                ProgressStrip {
+                    value: system.currentFile === "preparing" || system.currentFile === "" ? -1 : system.progressPercent / 100
+                    Accessible.name: qsTr("System backup progress")
                 }
+                Label {
+                    visible: !(system.currentFile === "preparing" || system.currentFile === "")
+                    text: qsTr("%1 %").arg(system.progressPercent)
+                    color: "#1f2d3a"
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: system.currentFile === "copying" ? view.progressLine(system.bytesDone, system.bytesTotal, system.transferRate) : ""
+                color: "#5d6d7e"
+                font: Kirigami.Theme.smallFont
+                wrapMode: Text.Wrap
             }
         }
 

@@ -4,8 +4,8 @@
 <context>
     <name>DataBackupView</name>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="503"/>
-        <location filename="../qml/DataBackupView.qml" line="899"/>
+        <location filename="../qml/DataBackupView.qml" line="571"/>
+        <location filename="../qml/DataBackupView.qml" line="967"/>
         <source>%n item(s) · %1</source>
         <translation>
             <numerusform>%n item · %1</numerusform>
@@ -13,7 +13,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="504"/>
+        <location filename="../qml/DataBackupView.qml" line="572"/>
         <source>Settings keep their last %n version(s); images are only added to</source>
         <translation>
             <numerusform>Settings keep their last version; images are only added to</numerusform>
@@ -21,7 +21,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="862"/>
+        <location filename="../qml/DataBackupView.qml" line="930"/>
         <source>%n version(s)</source>
         <translation>
             <numerusform>%n version</numerusform>
@@ -29,7 +29,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="1127"/>
+        <location filename="../qml/DataBackupView.qml" line="1195"/>
         <source>The last %n backup(s)</source>
         <translation>
             <numerusform>The last backup</numerusform>
@@ -37,7 +37,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="1145"/>
+        <location filename="../qml/DataBackupView.qml" line="1213"/>
         <source>%n folder(s)</source>
         <translation>
             <numerusform>%n folder</numerusform>
@@ -48,7 +48,7 @@
 <context>
     <name>Main</name>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="519"/>
+        <location filename="../qml/Main.qml" line="568"/>
         <source>%n profile(s) · e.g. %1</source>
         <translation>
             <numerusform>%n profile · e.g. %1</numerusform>
@@ -89,49 +89,6 @@
             <numerusform>%n snapshot</numerusform>
             <numerusform>%n snapshots</numerusform>
         </translation>
-    </message>
-</context>
-<context>
-    <name>LanguageView</name>
-    <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
-        <source>Looking up the languages of %1…</source>
-        <translation>Looking up the languages of %1…</translation>
-    </message>
-    <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
-        <source>Languages of %1: choose yours.</source>
-        <translation>Languages of %1: choose yours.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
-        <source>No connection: these are the languages installed for %1.</source>
-        <translation>No connection: these are the languages installed for %1.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
-        <source>Another language…</source>
-        <translation>Another language…</translation>
-    </message>
-    <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
-        <source>Back to the languages of %1</source>
-        <translation>Back to the languages of %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
-        <source>Proposed for your country and language.</source>
-        <translation>Proposed for your country and language.</translation>
-    </message>
-    <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
-        <source>Another keyboard…</source>
-        <translation>Another keyboard…</translation>
-    </message>
-    <message>
-        <location filename="../qml/LanguageView.qml" line="0"/>
-        <source>Back to the proposed keyboards</source>
-        <translation>Back to the proposed keyboards</translation>
     </message>
 </context>
 </TS>
