@@ -4,8 +4,16 @@
 <context>
     <name>DataBackupView</name>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="503"/>
-        <location filename="../qml/DataBackupView.qml" line="899"/>
+        <location filename="../qml/DataBackupView.qml" line="103"/>
+        <source>%n file(s) copied · %1</source>
+        <translation>
+            <numerusform>%n file copied · %1</numerusform>
+            <numerusform>%n files copied · %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/DataBackupView.qml" line="589"/>
+        <location filename="../qml/DataBackupView.qml" line="985"/>
         <source>%n item(s) · %1</source>
         <translation>
             <numerusform>%n item · %1</numerusform>
@@ -13,7 +21,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="504"/>
+        <location filename="../qml/DataBackupView.qml" line="590"/>
         <source>Settings keep their last %n version(s); images are only added to</source>
         <translation>
             <numerusform>Settings keep their last version; images are only added to</numerusform>
@@ -21,7 +29,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="862"/>
+        <location filename="../qml/DataBackupView.qml" line="948"/>
         <source>%n version(s)</source>
         <translation>
             <numerusform>%n version</numerusform>
@@ -29,7 +37,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="1127"/>
+        <location filename="../qml/DataBackupView.qml" line="1214"/>
         <source>The last %n backup(s)</source>
         <translation>
             <numerusform>The last backup</numerusform>
@@ -37,7 +45,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/DataBackupView.qml" line="1145"/>
+        <location filename="../qml/DataBackupView.qml" line="1232"/>
         <source>%n folder(s)</source>
         <translation>
             <numerusform>%n folder</numerusform>
@@ -48,7 +56,7 @@
 <context>
     <name>Main</name>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="519"/>
+        <location filename="../qml/Main.qml" line="568"/>
         <source>%n profile(s) · e.g. %1</source>
         <translation>
             <numerusform>%n profile · e.g. %1</numerusform>

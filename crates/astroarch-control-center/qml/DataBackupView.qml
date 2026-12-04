@@ -44,6 +44,7 @@ ColumnLayout {
     property var saved: ({})               // DataBackup.config()
     property var dests: []
     property var status: ({})
+    property real sysCopying: 0            // when the system backup started copying, in seconds
     property var timerState: ({})
     property string message: ""
     property bool warning: false
@@ -73,6 +74,40 @@ ColumnLayout {
 
     function fmt(bytes) {
         return bytes === undefined || bytes === null ? "—" : Qt.locale().formattedDataSize(bytes)
+    }
+    // “29 %” of a fraction (a small epsilon: 0.29 * 100 is 28.999…)
+    function percent(fraction) {
+        return qsTr("%1 %").arg(Math.floor(fraction * 100 + 1e-9))
+    }
+    FontMetrics { id: percentMetrics }
+    // Under a progress bar: “11.8 GB of 19.0 GB · 48 MB/s · about 3 min left”. The time left
+    // waits for 1 minute of copy and 5 % done (since: when the copy started, in seconds): rsync
+    // copies the small files first (HIPS tiles), so the first speed gave “4 h” for a 6 min copy
+    function progressLine(done, total, rate, since) {
+        const speed = rate > 0 ? qsTr("%1/s").arg(view.fmt(rate)) : ""
+        if (!(total > 0))
+            return done > 0 ? [qsTr("%1 copied").arg(view.fmt(done)), speed].filter(t => t).join(" · ") : ""
+        let left = ""
+        const settled = since > 0 && Date.now() / 1000 - since >= 60 && done >= total * 0.05
+        if (rate > 0 && done < total && settled) {
+            const minutes = Math.round((total - done) / rate / 60)
+            left = minutes < 1 ? qsTr("less than a minute left")
+                 : minutes < 60 ? qsTr("about %1 min left").arg(minutes)
+                 : minutes % 60 === 0 ? qsTr("about %1 h left").arg(minutes / 60)
+                 : qsTr("about %1 h %2 min left").arg(Math.floor(minutes / 60)).arg(minutes % 60)
+        }
+        return [qsTr("%1 of %2").arg(view.fmt(done)).arg(view.fmt(total)), speed, left].filter(t => t).join(" · ")
+    }
+    // Under “Done”: what the last backup copied of the images and data (older versions of the
+    // backup tool did not write it: nothing then)
+    function copiedLine() {
+        const s = view.status
+        if (s.copied === 0)
+            return qsTr("Nothing new to copy")
+        if (!(s.copied > 0))
+            return ""
+        return s.files > 0 ? qsTr("%n file(s) copied · %1", "", s.files).arg(view.fmt(s.copied))
+                           : qsTr("%1 copied").arg(view.fmt(s.copied))
     }
     function when(seconds) {
         return Qt.locale().toString(new Date(seconds * 1000), Locale.ShortFormat)
@@ -326,11 +361,46 @@ ColumnLayout {
     }
 
     // One value row: label, value and a smaller line, buttons on the right
+    // A progress bar: value 0 to 1, or -1 while the total is not known yet (a block slides)
+    component ProgressStrip: Rectangle {
+        id: strip
+        property real value: -1
+        property real slide: 0
+        Layout.fillWidth: true
+        implicitHeight: 10
+        radius: 5
+        color: "#c9d3db"
+        clip: true
+        Accessible.role: Accessible.ProgressBar
+        Accessible.description: strip.value >= 0 ? view.percent(strip.value) : ""
+        Rectangle {
+            height: parent.height
+            radius: 5
+            color: "#1d6fa5"
+            width: strip.value >= 0 ? parent.width * Math.max(0, Math.min(1, strip.value)) : parent.width / 4
+            x: strip.value >= 0 ? 0 : strip.slide * (parent.width - width)
+        }
+        // While it measures: the block goes to and fro at 15 frames a second, not 60 (the
+        // measure can last minutes and the screen is often sent over VNC or RDP)
+        property real phase: 0
+        Timer {
+            interval: 67
+            repeat: true
+            running: strip.value < 0 && strip.visible
+            onTriggered: {
+                strip.phase = (strip.phase + 0.027) % 2
+                strip.slide = (1 - Math.cos(Math.PI * strip.phase)) / 2
+            }
+        }
+    }
+
     component InfoRow: ColumnLayout {
         id: info
         property string label
         property string value
         property string sub
+        // -2: no bar; -1: a bar still measuring; 0 to 1: how far
+        property real progress: -2
         property color valueColor: "#1f2d3a"
         default property alias buttons: actions.data
         Layout.fillWidth: true
@@ -356,6 +426,24 @@ ColumnLayout {
                     text: info.value
                     color: info.valueColor
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 4
+                    visible: info.progress > -2
+                    spacing: 8
+                    ProgressStrip {
+                        value: info.progress
+                        Accessible.name: info.label
+                    }
+                    Label {
+                        visible: info.progress >= 0
+                        // as wide as “100 %”, so the bar does not move at 10 %
+                        Layout.minimumWidth: percentMetrics.advanceWidth("100 %")
+                        horizontalAlignment: Text.AlignRight
+                        text: view.percent(info.progress)
+                        color: "#1f2d3a"
+                    }
                 }
                 Label {
                     Layout.fillWidth: true
@@ -458,8 +546,22 @@ ColumnLayout {
                 label: qsTr("Last backup")
                 value: view.statusText()
                 valueColor: view.status.state === "failed" && !view.status.active ? "#8a1c16" : "#1f2d3a"
-                sub: view.status.lastOk && view.status.state !== "ok" && !view.status.active
-                     ? qsTr("Last complete one: %1").arg(view.when(view.status.lastOk)) : ""
+                // While it runs: settings (quick, no total), then the images: a dry run measures
+                // what has to be copied, then the copy against it
+                progress: !view.status.active ? -2
+                          : view.status.stage === "data" && view.status.total > 0
+                            ? Math.min(0.99, (view.status.done || 0) / view.status.total) : -1
+                sub: view.status.active
+                     ? (view.status.stage !== "data" ? ""
+                        : view.status.total === undefined ? qsTr("Comparing with the backup…")
+                        : view.status.total === null ? view.progressLine(view.status.done || 0, 0, view.status.rate || 0, 0)
+                        // rsync still goes through every file once (about a minute with HIPS)
+                        : view.status.total === 0 ? qsTr("Nothing new to copy · finishing the check…")
+                        : view.progressLine(view.status.done || 0, view.status.total, view.status.rate || 0,
+                                            view.status.copying || 0))
+                     : view.status.state === "ok" ? view.copiedLine()
+                     : view.status.lastOk && view.status.state !== "ok"
+                       ? qsTr("Last complete one: %1").arg(view.when(view.status.lastOk)) : ""
                 CardButton {
                     enabled: !view.status.active
                     text: view.status.active ? qsTr("Backing up…") : qsTr("Back up now")
@@ -1057,6 +1159,7 @@ ColumnLayout {
 
     BackupManager {
         id: system
+        onCurrentFileChanged: if (currentFile === "copying") view.sysCopying = Date.now() / 1000
         onConfigLoaded: (keep, excluded) => {
             view.sysKeep = keep
             view.sysExcluded = excluded
@@ -1280,19 +1383,30 @@ ColumnLayout {
                 text: view.sysStage(system.currentFile)
                 color: "#1f2d3a"
             }
-            Rectangle {
+            RowLayout {
                 Layout.fillWidth: true
-                implicitHeight: 10
-                radius: 5
-                color: "#c9d3db"
-                Accessible.role: Accessible.ProgressBar
-                Accessible.name: qsTr("System backup progress")
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(100, system.progressPercent)) / 100
-                    height: parent.height
-                    radius: 5
-                    color: "#1d6fa5"
+                spacing: 8
+                // Measuring what has to be copied (preparing): the total is not known yet
+                ProgressStrip {
+                    value: system.currentFile === "preparing" || system.currentFile === "" ? -1 : system.progressPercent / 100
+                    Accessible.name: qsTr("System backup progress")
                 }
+                Label {
+                    visible: !(system.currentFile === "preparing" || system.currentFile === "")
+                    Layout.minimumWidth: percentMetrics.advanceWidth("100 %")
+                    horizontalAlignment: Text.AlignRight
+                    text: qsTr("%1 %").arg(system.progressPercent)
+                    color: "#1f2d3a"
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: system.currentFile === "copying"
+                      ? view.progressLine(system.bytesDone, system.bytesTotal, system.transferRate, view.sysCopying) : ""
+                color: "#5d6d7e"
+                font: Kirigami.Theme.smallFont
+                wrapMode: Text.Wrap
             }
         }
 

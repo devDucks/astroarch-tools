@@ -40,6 +40,11 @@ pub mod qobject {
         #[qproperty(QString, backup_status, cxx_name = "backupStatus")]
         #[qproperty(i32, progress_percent, cxx_name = "progressPercent")]
         #[qproperty(QString, current_file, cxx_name = "currentFile")]
+        // During the copy: bytes written so far, bytes the copy has to write (0 = not known
+        // yet) and the speed in bytes per second
+        #[qproperty(f64, bytes_done, cxx_name = "bytesDone")]
+        #[qproperty(f64, bytes_total, cxx_name = "bytesTotal")]
+        #[qproperty(f64, transfer_rate, cxx_name = "transferRate")]
         #[qproperty(bool, is_running, cxx_name = "isRunning")]
         // true: start_backup and start_restore may release this program's own read-only
         // browse mount of the backup first (helper --release-browse own); the Control
@@ -172,6 +177,9 @@ pub struct BackupManagerRust {
     /// Code for the current step (preparing, copying, snapshot, verifying,
     /// shrinking, finishing): QML translates it
     pub current_file: cxx_qt_lib::QString,
+    pub bytes_done: f64,
+    pub bytes_total: f64,
+    pub transfer_rate: f64,
     pub is_running: bool,
     pub release_browse: bool,
     backup_canceled: Arc<AtomicBool>,
@@ -404,6 +412,9 @@ impl qobject::BackupManager {
 
         self.as_mut().set_is_running(true);
         self.as_mut().set_progress_percent(0);
+        self.as_mut().set_bytes_done(0.0);
+        self.as_mut().set_bytes_total(0.0);
+        self.as_mut().set_transfer_rate(0.0);
         self.as_mut().set_current_file(cxx_qt_lib::QString::from("preparing"));
         self.as_mut().set_backup_status(cxx_qt_lib::QString::from("Starting backup..."));
 
@@ -460,6 +471,9 @@ impl qobject::BackupManager {
                 let qt = qt_thread.clone();
                 let herr = helper_error.clone();
                 std::thread::spawn(move || {
+                    // rsync writes a progress line at the end of every file: at most one update
+                    // of the page per second, not one per file (a system has 100k+ small files)
+                    let mut last_progress: Option<std::time::Instant> = None;
                     read_records(out, |rec| {
                         let rec = rec.trim();
                         if let Some(stage) = rec.strip_prefix("STAGE:") {
@@ -484,10 +498,30 @@ impl qobject::BackupManager {
                             *herr.lock().unwrap() = msg;
                         } else if rec.starts_with("WARN:") {
                             eprintln!("helper: {}", rec);
-                        } else if let Some(percent) = parse_progress(rec) {
-                            // Never reaches 100% during the copy: the backup isn't finished
+                        } else if let Some(total) = rec.strip_prefix("TOTAL:").and_then(|t| t.trim().parse::<u64>().ok()) {
                             qt.queue(move |mut qobject| {
-                                qobject.as_mut().set_progress_percent(percent.min(99));
+                                qobject.as_mut().set_bytes_total(total as f64);
+                            })
+                            .ok();
+                        } else if let Some(p) = crate::data_profile::parse_rsync_progress(rec) {
+                            if last_progress.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(1)) {
+                                return;
+                            }
+                            last_progress = Some(std::time::Instant::now());
+                            let rsync_percent = parse_progress(rec);
+                            qt.queue(move |mut qobject| {
+                                let total = *qobject.bytes_total();
+                                // Against what has to be copied when the helper said it; rsync's
+                                // own percentage counts the files already in the backup too
+                                let percent = if total > 0.0 {
+                                    (p.done as f64 * 100.0 / total) as i32
+                                } else {
+                                    rsync_percent.unwrap_or(0)
+                                };
+                                // Never reaches 100% during the copy: the backup isn't finished
+                                qobject.as_mut().set_progress_percent(percent.clamp(0, 99));
+                                qobject.as_mut().set_bytes_done(p.done as f64);
+                                qobject.as_mut().set_transfer_rate(p.rate);
                             })
                             .ok();
                         }
