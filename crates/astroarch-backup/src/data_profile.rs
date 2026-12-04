@@ -573,27 +573,45 @@ fn run_text(program: &str, args: &[&str]) -> Option<String> {
 }
 
 /// rsync at low priority. Files that vanish meanwhile (24) are fine, files it cannot read
-/// (23) are reported without stopping the rest. With `progress`, rsync reports how much it
-/// copied (--info=progress2) and each report goes there
-fn rsync(args: &[String], progress: Option<&mut dyn FnMut(RsyncProgress)>) -> Result<bool, String> {
+/// (23) are reported without stopping the rest
+fn rsync(args: &[String]) -> Result<bool, String> {
     let mut cmd = rsync_command();
     cmd.args(args);
     println!("rsync {}", args.join(" "));
-    let status = match progress {
-        None => cmd.status().map_err(|e| format!("cannot start rsync: {e}"))?,
-        Some(report) => {
-            cmd.arg("--info=progress2").stdout(Stdio::piped());
-            let mut child = cmd.spawn().map_err(|e| format!("cannot start rsync: {e}"))?;
-            if let Some(out) = child.stdout.take() {
-                for_each_record(out, |rec| match parse_rsync_progress(rec) {
-                    Some(p) => report(p),
-                    // Anything else rsync says goes to the log, as without progress
-                    None => println!("{}", rec.trim()),
-                });
+    rsync_result(cmd.status().map_err(|e| format!("cannot start rsync: {e}"))?)
+}
+
+/// What a copy wrote: regular files and their bytes (rsync --stats), for the page
+#[derive(Debug, Default, PartialEq)]
+pub struct Copied {
+    pub files: Option<u64>,
+    pub bytes: Option<u64>,
+}
+
+/// rsync() that reports how much it copied while it runs (--info=progress2, each report
+/// goes to `report`) and what it copied at the end (--stats)
+fn rsync_copy(args: &[String], report: &mut dyn FnMut(RsyncProgress)) -> Result<(bool, Copied), String> {
+    let mut cmd = rsync_command();
+    cmd.args(args).args(["--info=progress2", "--stats"]).stdout(Stdio::piped());
+    println!("rsync {}", args.join(" "));
+    let mut child = cmd.spawn().map_err(|e| format!("cannot start rsync: {e}"))?;
+    let mut stats = String::new();
+    if let Some(out) = child.stdout.take() {
+        for_each_record(out, |rec| match parse_rsync_progress(rec) {
+            Some(p) => report(p),
+            // Anything else rsync says goes to the log, as without progress
+            None => {
+                println!("{}", rec.trim());
+                stats.push_str(rec.trim());
+                stats.push('\n');
             }
-            child.wait().map_err(|e| format!("rsync: {e}"))?
-        }
-    };
+        });
+    }
+    let ok = rsync_result(child.wait().map_err(|e| format!("rsync: {e}"))?)?;
+    Ok((ok, Copied { files: stats_files_transferred(&stats), bytes: stats_transferred_size(&stats) }))
+}
+
+fn rsync_result(status: std::process::ExitStatus) -> Result<bool, String> {
     match status.code() {
         Some(0) | Some(24) => Ok(true),
         Some(23) => Ok(false),
@@ -617,7 +635,16 @@ fn rsync_to_copy(args: &[String]) -> Option<u64> {
 
 /// “Total transferred file size: 1,234 bytes” of an rsync --stats output
 pub fn stats_transferred_size(stats: &str) -> Option<u64> {
-    let line = stats.lines().find(|l| l.trim_start().starts_with("Total transferred file size:"))?;
+    stats_number(stats, "Total transferred file size:")
+}
+
+/// “Number of regular files transferred: 12” of an rsync --stats output
+pub fn stats_files_transferred(stats: &str) -> Option<u64> {
+    stats_number(stats, "Number of regular files transferred:")
+}
+
+fn stats_number(stats: &str, label: &str) -> Option<u64> {
+    let line = stats.lines().find(|l| l.trim_start().starts_with(label))?;
     let digits: String = line.split(':').nth(1)?.chars().take_while(|c| !c.is_alphabetic()).filter(|c| c.is_ascii_digit()).collect();
     digits.parse().ok()
 }
@@ -787,7 +814,7 @@ pub fn run(manual: bool) -> i32 {
             args.extend(excludes.iter().cloned());
             args.extend(sources);
             args.push(format!("{}/current/", settings_dir.display()));
-            match rsync(&args, None) {
+            match rsync(&args) {
                 Ok(ok) => complete &= ok,
                 Err(e) => return fail("rsync", e),
             }
@@ -809,7 +836,7 @@ pub fn run(manual: bool) -> i32 {
             args.extend(excludes.iter().cloned());
             args.extend(sources);
             args.push(format!("{}/", work.display()));
-            match rsync(&args, None) {
+            match rsync(&args) {
                 Ok(ok) => complete &= ok,
                 Err(e) => {
                     let _ = std::fs::remove_dir_all(&work);
@@ -833,6 +860,7 @@ pub fn run(manual: bool) -> i32 {
     let started = now();
     write_status("running", json!({ "stage": "data", "started": started }));
     let sources = existing(&plan.data);
+    let mut copied = Copied::default();
     if !sources.is_empty() {
         let mut args: Vec<String> = vec![copy_mode.into(), temp_dir.clone()];
         args.extend(excludes.iter().cloned());
@@ -855,15 +883,20 @@ pub fn run(manual: bool) -> i32 {
             }
         };
         write_status("running", json!({ "stage": "data", "started": started, "copying": copying, "total": total, "done": 0 }));
-        match rsync(&args, Some(&mut report)) {
-            Ok(ok) => complete &= ok,
+        match rsync_copy(&args, &mut report) {
+            Ok((ok, c)) => {
+                complete &= ok;
+                copied = c;
+            }
             Err(e) => return fail("rsync", e),
         }
     }
 
     let _ = std::fs::remove_dir_all(&tmp_dir);
     let state = if complete { "ok" } else { "partial" };
-    write_status(state, json!({ "snapshot": snapshot, "folder": root.to_string_lossy() }));
+    // "copied" / "files": what the images and data part wrote, for “Done” on the page
+    write_status(state, json!({ "snapshot": snapshot, "folder": root.to_string_lossy(),
+                                "copied": copied.bytes, "files": copied.files }));
     // A partial backup still succeeds (the status file says what was left out): the timer
     // unit would otherwise show as failed every 2 hours
     if complete {
@@ -939,6 +972,8 @@ mod tests {
         assert_eq!(stats_transferred_size(stats), Some(125_829_120));
         assert_eq!(stats_transferred_size("Total transferred file size: 0 bytes"), Some(0));
         assert_eq!(stats_transferred_size("nothing"), None);
+        assert_eq!(stats_files_transferred("Number of regular files transferred: 1,203\n"), Some(1203));
+        assert_eq!(stats_files_transferred("Number of files: 66,527 (reg: 66,433, dir: 94)"), None);
     }
 
     use super::*;

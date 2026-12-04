@@ -92,6 +92,17 @@ ColumnLayout {
         }
         return [qsTr("%1 of %2").arg(view.fmt(done)).arg(view.fmt(total)), speed, left].filter(t => t).join(" · ")
     }
+    // Under “Done”: what the last backup copied of the images and data (older versions of the
+    // backup tool did not write it: nothing then)
+    function copiedLine() {
+        const s = view.status
+        if (s.copied === 0)
+            return qsTr("Nothing new to copy")
+        if (!(s.copied > 0))
+            return ""
+        return s.files > 0 ? qsTr("%n file(s) copied · %1", "", s.files).arg(view.fmt(s.copied))
+                           : qsTr("%1 copied").arg(view.fmt(s.copied))
+    }
     function when(seconds) {
         return Qt.locale().toString(new Date(seconds * 1000), Locale.ShortFormat)
     }
@@ -532,6 +543,7 @@ ColumnLayout {
                         : view.status.total === 0 ? qsTr("Nothing new to copy · finishing the check…")
                         : view.progressLine(view.status.done || 0, view.status.total, view.status.rate || 0,
                                             view.status.copying || 0))
+                     : view.status.state === "ok" ? view.copiedLine()
                      : view.status.lastOk && view.status.state !== "ok"
                        ? qsTr("Last complete one: %1").arg(view.when(view.status.lastOk)) : ""
                 CardButton {
