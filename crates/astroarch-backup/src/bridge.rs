@@ -563,7 +563,7 @@ impl qobject::BackupManager {
                     let helper_msg = helper_error.lock().unwrap().clone();
                     let stderr_msg = stderr_text.lock().unwrap().clone();
                     let message = failure_message(st.code(), &helper_msg, &stderr_msg);
-                    eprintln!("Backup failed (exit code {:?}): {}", st.code(), message);
+                    eprintln!("Backup failed ({}): {}", crate::disk_analysis::exit_text(st.code()), message);
                     if !stderr_msg.trim().is_empty() {
                         eprintln!("helper stderr:\n{}", stderr_msg);
                     }
@@ -859,7 +859,7 @@ pub(crate) fn failure_message(code: Option<i32>, helper_error: &str, stderr: &st
             } else if !stderr.trim().is_empty() {
                 stderr.trim().to_string()
             } else {
-                format!("The backup failed (exit code {:?}).", code)
+                format!("The backup failed ({}).", crate::disk_analysis::exit_text(code))
             }
         }
     }

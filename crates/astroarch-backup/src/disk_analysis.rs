@@ -102,7 +102,7 @@ impl DiskAnalyzer {
                 ),
                 code => DiskError::HelperFailed(
                     Self::parse_helper_error(&stdout)
-                        .unwrap_or_else(|| format!("The measure failed (exit code {:?})", code)),
+                        .unwrap_or_else(|| format!("The measure failed ({})", exit_text(code))),
                 ),
             });
         }
@@ -156,6 +156,14 @@ impl DiskAnalyzer {
             .map_err(|_| DiskError::ParseError)?;
         eprintln!("Available space: {} bytes", available);
         Ok(available)
+    }
+}
+
+/// "exit code 1", or "stopped by a signal" when there is no code (never "Some(1)")
+pub(crate) fn exit_text(code: Option<i32>) -> String {
+    match code {
+        Some(c) => format!("exit code {}", c),
+        None => "stopped by a signal".to_string(),
     }
 }
 

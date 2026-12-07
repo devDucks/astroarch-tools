@@ -459,7 +459,9 @@ measure_delta() {
     out=$(rsync "${RSYNC_ARGS[@]}" --dry-run --stats / "$MNT/work/" 2>/dev/null || true)
     size=$(printf '%s\n' "$out" | stats_size)
     is_uint "${size:-}" || fail 41 "could not measure what has to be copied"
-    printf '%s %s' "$(( size + $(boot_size "$MNT/work") ))" "$size"
+    # The newline matters: `read` returns 1 on a line without one, and under set -e the
+    # backup would stop there with exit code 1 and no message
+    printf '%s %s\n' "$(( size + $(boot_size "$MNT/work") ))" "$size"
 }
 
 # Estimated free space by btrfs (bytes), including compression and profiles
