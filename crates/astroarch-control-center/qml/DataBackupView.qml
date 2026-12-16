@@ -699,23 +699,15 @@ ColumnLayout {
                     Layout.margins: 14
                     Layout.topMargin: 6
                     spacing: 8
-                    TextField {
+                    CardField {
                         id: folderField
                         Layout.fillWidth: true
                         text: view.newFolder
                         onTextEdited: view.newFolder = text
                         placeholderText: qsTr("A folder to add, e.g. %1").arg(JSON.parse(backend.homeFolders())[0] || "/home")
-                        placeholderTextColor: "#7a828a"
-                        color: "#232629"
                         font.family: "monospace"
                         Accessible.name: qsTr("Folder to add")
                         onAccepted: view.addFolder(text)
-                        background: Rectangle {
-                            radius: 4
-                            color: "#ffffff"
-                            border.width: folderField.activeFocus ? 2 : 1
-                            border.color: folderField.activeFocus ? "#3daee9" : "#9aa4ad"
-                        }
                     }
                     CardButton {
                         text: qsTr("Add")
